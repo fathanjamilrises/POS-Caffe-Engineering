@@ -55,13 +55,18 @@ class DatabaseSeeder extends Seeder
 
         // 2. Default Dining Tables
         for ($i = 1; $i <= 10; $i++) {
-            DiningTable::firstOrCreate(
+            $table = DiningTable::firstOrCreate(
                 ['table_number' => "Meja $i"],
                 [
+                    'static_qr_code' => 'TBL-'.strtoupper(Str::random(10)),
                     'qr_code_token' => Str::random(32),
                     'status' => 'available',
                 ]
             );
+
+            if (empty($table->static_qr_code)) {
+                $table->update(['static_qr_code' => 'TBL-'.strtoupper(Str::random(10))]);
+            }
         }
 
         // 3. Default Categories
