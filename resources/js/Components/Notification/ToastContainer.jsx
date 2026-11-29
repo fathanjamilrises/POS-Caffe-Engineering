@@ -109,14 +109,15 @@ export default function ToastContainer() {
     if (toasts.length === 0) return null;
 
     return (
-        <aside
+        <div
+            role="region"
             aria-label="Notifikasi Sistem"
-            className="fixed top-4 right-4 z-[9999] pointer-events-none flex flex-col gap-2.5 items-end max-w-sm sm:max-w-md w-full px-3 sm:px-0"
+            className="toast-container fixed top-4 right-4 z-[9999] pointer-events-none bg-transparent flex flex-col gap-2.5 items-end max-w-sm sm:max-w-md w-full px-3 sm:px-0"
         >
             {toasts.map((item) => (
                 <ToastItem key={item.id} toast={item} onDismiss={handleDismiss} />
             ))}
-        </aside>
+        </div>
     );
 }
 

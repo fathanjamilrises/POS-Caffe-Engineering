@@ -26,6 +26,7 @@ import AdminAcrylicLayout from '@/Layouts/AdminAcrylicLayout';
 import AcrylicModal from '@/Components/Acrylic/AcrylicModal';
 import AcrylicInput from '@/Components/Acrylic/AcrylicInput';
 import SpecularButton from '@/Components/Acrylic/SpecularButton';
+import ProductImageUploader from '@/Components/ProductImageUploader';
 import { useBarcodeScanner } from '@/Hooks/useBarcodeScanner';
 
 function formatRupiah(amount) {
@@ -83,6 +84,7 @@ export default function AdminProductsIndex({
     } = useForm({
         category_id: categories?.[0]?.id || '',
         barcode: '',
+        image: null,
         image_url: '',
         product_name: '',
         cost_price: '',
@@ -96,14 +98,17 @@ export default function AdminProductsIndex({
     const {
         data: editData,
         setData: setEditData,
-        put: putProduct,
+        post: postEditProduct,
         processing: editProcessing,
         errors: editErrors,
         reset: resetEdit,
     } = useForm({
+        _method: 'put',
         category_id: '',
         barcode: '',
+        image: null,
         image_url: '',
+        remove_image: false,
         product_name: '',
         cost_price: 0,
         selling_price: 0,
@@ -218,6 +223,7 @@ export default function AdminProductsIndex({
         setCreateData({
             category_id: categories?.[0]?.id || '',
             barcode: prefilledBarcode || '',
+            image: null,
             image_url: '',
             product_name: '',
             cost_price: '',
@@ -233,9 +239,12 @@ export default function AdminProductsIndex({
     const handleOpenEdit = (product) => {
         setSelectedProduct(product);
         setEditData({
+            _method: 'put',
             category_id: product.category_id,
             barcode: product.barcode || '',
+            image: null,
             image_url: product.image_url || '',
+            remove_image: false,
             product_name: product.product_name,
             cost_price: product.cost_price,
             selling_price: product.selling_price,
@@ -268,6 +277,7 @@ export default function AdminProductsIndex({
     const handleSubmitCreate = (e) => {
         if (e) e.preventDefault();
         postProduct('/admin/products', {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
                 setIsCreateModalOpen(false);
@@ -280,7 +290,8 @@ export default function AdminProductsIndex({
     const handleSubmitEdit = (e) => {
         if (e) e.preventDefault();
         if (!selectedProduct) return;
-        putProduct(`/admin/products/${selectedProduct.id}`, {
+        postEditProduct(`/admin/products/${selectedProduct.id}`, {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
                 setIsEditModalOpen(false);
@@ -685,10 +696,24 @@ export default function AdminProductsIndex({
                                             )}
                                         </div>
 
-                                        {/* Nama Produk */}
-                                        <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base sm:text-lg tracking-tight leading-snug line-clamp-2">
-                                            {p.product_name}
-                                        </h3>
+                                        {/* Thumbnail Kecil + Nama Produk */}
+                                        <div className="flex items-center gap-3 pt-0.5">
+                                            <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center shrink-0">
+                                                {p.image_url ? (
+                                                    <img
+                                                        src={p.image_url}
+                                                        alt={p.product_name}
+                                                        className="w-full h-full object-cover"
+                                                        loading="lazy"
+                                                    />
+                                                ) : (
+                                                    <Package className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+                                                )}
+                                            </div>
+                                            <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base sm:text-lg tracking-tight leading-snug line-clamp-2 flex-1 min-w-0">
+                                                {p.product_name}
+                                            </h3>
+                                        </div>
                                     </div>
 
                                     {/* 2. Harga & Sisa Stok (Tata Letak Terbuka, Tanpa Kotak Bertingkat) */}
@@ -1003,17 +1028,32 @@ export default function AdminProductsIndex({
                                 label="Nomor Barcode (Opsional)"
                                 value={editData.barcode}
                                 onChange={(e) => setEditData('barcode', e.target.value)}
-                                inputClassName="font-mono text-indigo-300"
+                                inputClassName="font-mono text-indigo-700 dark:text-indigo-300"
                                 placeholder="Contoh: 8991001"
                             />
                         </div>
 
-                        <AcrylicInput
-                            label="URL Foto Produk (Opsional untuk Menu QR Pelanggan)"
-                            value={editData.image_url}
-                            onChange={(e) => setEditData('image_url', e.target.value)}
-                            placeholder="https://images.unsplash.com/... atau /images/menu.jpg"
-                            error={editErrors.image_url}
+                        <ProductImageUploader
+                            key={`edit-img-${selectedProduct?.id || 'none'}`}
+                            label="Foto Menu (Opsional untuk Kasir & Menu QR)"
+                            currentImageUrl={editData.remove_image ? '' : editData.image_url}
+                            selectedFile={editData.image}
+                            onFileSelect={(file) => {
+                                setEditData((prev) => ({
+                                    ...prev,
+                                    image: file,
+                                    remove_image: false,
+                                }));
+                            }}
+                            onRemove={() => {
+                                setEditData((prev) => ({
+                                    ...prev,
+                                    image: null,
+                                    image_url: '',
+                                    remove_image: true,
+                                }));
+                            }}
+                            error={editErrors.image || editErrors.image_url}
                         />
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1150,16 +1190,18 @@ export default function AdminProductsIndex({
                             value={createData.barcode}
                             onChange={(e) => setCreateData('barcode', e.target.value)}
                             placeholder="Contoh: 8991005"
-                            inputClassName="font-mono text-indigo-300"
+                            inputClassName="font-mono text-indigo-700 dark:text-indigo-300"
                         />
                     </div>
 
-                    <AcrylicInput
-                        label="URL Foto Produk (Opsional untuk Menu QR Pelanggan)"
-                        value={createData.image_url}
-                        onChange={(e) => setCreateData('image_url', e.target.value)}
-                        placeholder="https://images.unsplash.com/... atau /images/menu.jpg"
-                        error={createErrors.image_url}
+                    <ProductImageUploader
+                        key={`create-img-${isCreateModalOpen ? 'open' : 'closed'}`}
+                        label="Foto Menu (Opsional untuk Kasir & Menu QR)"
+                        currentImageUrl=""
+                        selectedFile={createData.image}
+                        onFileSelect={(file) => setCreateData('image', file)}
+                        onRemove={() => setCreateData('image', null)}
+                        error={createErrors.image || createErrors.image_url}
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1364,14 +1406,14 @@ export default function AdminProductsIndex({
                     </>
                 }
             >
-                <div className="space-y-3 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-slate-200">
-                    <div className="text-sm font-semibold text-rose-300">
+                <div className="space-y-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-slate-700 dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-slate-200">
+                    <div className="text-sm font-semibold text-rose-700 dark:text-rose-300">
                         Menu ini akan dihapus dari daftar penjualan
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                         Menu tidak akan lagi tampil di layar kasir maupun menu QR meja pelanggan.
                     </p>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         Catatan transaksi dan laporan keuangan sebelumnya yang memuat menu ini tetap tersimpan dengan aman.
                     </p>
                 </div>

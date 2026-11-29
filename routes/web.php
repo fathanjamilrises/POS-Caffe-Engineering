@@ -9,6 +9,7 @@ use App\Http\Controllers\CashierPosController;
 use App\Http\Controllers\CustomerQrOrderController;
 use App\Http\Controllers\KitchenKdsController;
 use App\Http\Controllers\TableManagementController;
+use App\Models\DiningTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -32,8 +33,8 @@ Route::get('/', function (Request $request) {
         };
     }
 
-    $sampleTable = \App\Models\DiningTable::where('status', 'available')->first()
-        ?: \App\Models\DiningTable::first();
+    $sampleTable = DiningTable::where('status', 'available')->first()
+        ?: DiningTable::first();
 
     return Inertia::render('Welcome', [
         'sample_table_token' => $sampleTable?->qr_code_token,
@@ -42,8 +43,8 @@ Route::get('/', function (Request $request) {
 })->name('welcome');
 
 Route::get('/welcome', function () {
-    $sampleTable = \App\Models\DiningTable::where('status', 'available')->first()
-        ?: \App\Models\DiningTable::first();
+    $sampleTable = DiningTable::where('status', 'available')->first()
+        ?: DiningTable::first();
 
     return Inertia::render('Welcome', [
         'sample_table_token' => $sampleTable?->qr_code_token,
@@ -79,7 +80,10 @@ Route::get('/error', function (Request $request) {
     ]);
 })->name('error.page');
 
-// Customer QR Table Ordering (Public - Accessible via Table QR Scan)
+// Permanent Table QR Gateway (Redirects to current dynamic session token)
+Route::get('/scan/{staticCode}', [CustomerQrOrderController::class, 'scanRedirect'])->name('table.scan');
+
+// Customer QR Table Ordering (Public - Accessible via Dynamic Table Token)
 Route::prefix('table/{token}')->name('table.')->group(function (): void {
     Route::get('/', [CustomerQrOrderController::class, 'show'])->name('menu');
     Route::post('/order', [CustomerQrOrderController::class, 'store'])->name('order.store');

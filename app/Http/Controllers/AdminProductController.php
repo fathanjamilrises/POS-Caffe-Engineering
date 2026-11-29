@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\AdminReportService;
+use App\Services\ProductImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class AdminProductController extends Controller
 {
     public function __construct(
         protected AdminReportService $reportService,
+        protected ProductImageService $imageService,
     ) {}
 
     /**
@@ -64,6 +66,7 @@ class AdminProductController extends Controller
         $validated = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
             'barcode' => ['nullable', 'string', 'max:100', 'unique:products,barcode'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'image_url' => ['nullable', 'string', 'max:500'],
             'product_name' => ['required', 'string', 'max:150'],
             'cost_price' => ['required', 'numeric', 'min:0'],
@@ -72,6 +75,14 @@ class AdminProductController extends Controller
             'requires_kitchen' => ['required', 'boolean'],
             'is_available' => ['required', 'boolean'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image_url'] = $this->imageService->storeUploadedImage(
+                $request->file('image'),
+                $validated['product_name']
+            );
+        }
+        unset($validated['image']);
 
         DB::transaction(function () use ($validated, $request): void {
             if ((int) $validated['stock_qty'] <= 0) {
@@ -102,7 +113,9 @@ class AdminProductController extends Controller
         $validated = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
             'barcode' => ['nullable', 'string', 'max:100', Rule::unique('products', 'barcode')->ignore($product->id)],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'image_url' => ['nullable', 'string', 'max:500'],
+            'remove_image' => ['nullable', 'boolean'],
             'product_name' => ['required', 'string', 'max:150'],
             'cost_price' => ['required', 'numeric', 'min:0'],
             'selling_price' => ['required', 'numeric', 'min:0'],
@@ -110,6 +123,18 @@ class AdminProductController extends Controller
             'requires_kitchen' => ['required', 'boolean'],
             'is_available' => ['required', 'boolean'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image_url'] = $this->imageService->storeUploadedImage(
+                $request->file('image'),
+                $validated['product_name'],
+                $product->image_url
+            );
+        } elseif ($request->boolean('remove_image')) {
+            $this->imageService->deleteStoredImage($product->image_url);
+            $validated['image_url'] = null;
+        }
+        unset($validated['image'], $validated['remove_image']);
 
         DB::transaction(function () use ($product, $validated): void {
             if ((int) $validated['stock_qty'] <= 0) {

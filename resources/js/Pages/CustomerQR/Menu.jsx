@@ -31,6 +31,7 @@ import GuestAcrylicLayout from '@/Layouts/GuestAcrylicLayout';
 import AcrylicModal from '@/Components/Acrylic/AcrylicModal';
 import AcrylicInput from '@/Components/Acrylic/AcrylicInput';
 import SpecularButton from '@/Components/Acrylic/SpecularButton';
+import ThemeToggle from '@/Components/Theme/ThemeToggle';
 import { toast } from '@/Services/toast';
 
 function formatRupiah(amount) {
@@ -115,6 +116,7 @@ export default function CustomerQrMenu({
     categories = [],
     products = [],
     active_order = null,
+    pin_required = false,
 }) {
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [quickFilter, setQuickFilter] = useState('all'); // 'all' | 'chef' | 'instant'
@@ -129,36 +131,41 @@ export default function CustomerQrMenu({
     const [selectedProductDetail, setSelectedProductDetail] = useState(null);
 
     // Form submission
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, transform, processing, errors } = useForm({
         customer_name: '',
         payment_method: 'qris',
+        table_pin: '',
         items: [],
     });
 
     // Add item to cart
     const addToCart = (product, customNotes = '') => {
+        const currentQty = cart[product.id]?.quantity || 0;
+        if (currentQty >= product.stock_qty) {
+            toast.warning(`Maksimal ${product.stock_qty} porsi untuk ${product.product_name}`, {
+                title: 'Batas Stok',
+            });
+            return;
+        }
+
         setCart((prev) => {
-            const currentQty = prev[product.id]?.quantity || 0;
-            if (currentQty >= product.stock_qty) {
-                toast.warning(`Maksimal ${product.stock_qty} porsi untuk ${product.product_name}`, {
-                    title: 'Batas Stok',
-                });
+            const latestQty = prev[product.id]?.quantity || 0;
+            if (latestQty >= product.stock_qty) {
                 return prev;
             }
-
-            toast.success(`${product.product_name} ditambahkan`, {
-                title: 'Pesanan Bertambah',
-                duration: 2400,
-            });
-
             return {
                 ...prev,
                 [product.id]: {
                     product,
-                    quantity: currentQty + 1,
+                    quantity: latestQty + 1,
                     notes: customNotes || prev[product.id]?.notes || '',
                 },
             };
+        });
+
+        toast.success(`${product.product_name} ditambahkan`, {
+            title: 'Pesanan Bertambah',
+            duration: 2400,
         });
     };
 
@@ -237,7 +244,7 @@ export default function CustomerQrMenu({
     // Handle Order Submit
     const handleSubmitOrder = (e) => {
         if (e) e.preventDefault();
-        if (cartEntries.length === 0) return;
+        if (cartEntries.length === 0 || processing) return;
 
         const payloadItems = cartEntries.map((item) => ({
             product_id: item.product.id,
@@ -245,10 +252,26 @@ export default function CustomerQrMenu({
             notes: item.notes || null,
         }));
 
-        post(`/table/${table.qr_code_token}/order`, {
+        transform((formData) => ({
+            ...formData,
             items: payloadItems,
-            customer_name: data.customer_name,
-            payment_method: data.payment_method,
+        }));
+
+        post(`/table/${table.qr_code_token}/order`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setIsCartOpen(false);
+                setCart({});
+            },
+            onError: (err) => {
+                const firstError =
+                    err?.items ||
+                    err?.customer_name ||
+                    err?.payment_method ||
+                    err?.table_pin ||
+                    'Gagal mengirim pesanan. Periksa kembali data Anda.';
+                toast.error(firstError, { title: 'Gagal Mengirim Pesanan' });
+            },
         });
     };
 
@@ -256,29 +279,31 @@ export default function CustomerQrMenu({
         <GuestAcrylicLayout fullScreen={true}>
             <Head title={`Menu Digital — ${table.table_number}`} />
 
-            <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-[#07090E] text-slate-100 flex flex-col font-sans">
+            <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-slate-50 dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
                 {/* ============================================================
                     1. COMPACT MOBILE-FIRST HERO HEADER (NO BULKY NAVBAR)
                 ============================================================ */}
-                <header className="relative w-full bg-[#0A0D15] border-b border-white/[0.08] overflow-hidden">
-                    {/* Atmospheric Ambience Glow */}
-                    <div className="absolute inset-0 z-0 opacity-15 mix-blend-luminosity scale-105 pointer-events-none">
-                        <img
-                            src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80"
-                            alt="Resto Ambience"
-                            className="w-full h-full object-cover"
-                        />
+                <header className="relative z-30 w-full bg-white dark:bg-[#0A0D15] border-b border-slate-200 dark:border-white/[0.08]">
+                    {/* Atmospheric Ambience Glow (Clipped to Header Bounds) */}
+                    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+                        <div className="absolute inset-0 opacity-10 dark:opacity-15 mix-blend-luminosity scale-105">
+                            <img
+                                src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80"
+                                alt="Resto Ambience"
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
+                        <div className="absolute inset-0 bg-gradient-to-b from-slate-50/85 via-white/95 to-white dark:from-[#07090E]/80 dark:via-[#0A0D15]/95 dark:to-[#0A0D15]" />
                     </div>
-                    <div className="absolute inset-0 bg-gradient-to-b from-[#07090E]/80 via-[#0A0D15]/95 to-[#0A0D15] z-0 pointer-events-none" />
 
                     <div className="relative z-10 max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 pb-4 sm:pt-6 sm:pb-6 space-y-3.5">
-                        {/* Top Action Buttons (Cart & Order Status) */}
+                        {/* Top Action Buttons (Cart, Status & Theme Toggle) */}
                         <div className="flex items-center justify-end gap-2">
                             {totalItems > 0 && (
                                 <button
                                     type="button"
                                     onClick={() => setIsCartOpen(true)}
-                                    className="h-8 sm:h-9 px-3 rounded-xl bg-gradient-to-r from-[#4338CA] to-[#3730A3] border border-indigo-400/40 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all"
+                                    className="h-8 sm:h-9 px-3 rounded-xl bg-gradient-to-r from-[#4338CA] to-[#3730A3] border border-indigo-400/40 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                                 >
                                     <ShoppingBag className="w-3.5 h-3.5" />
                                     <span className="font-mono">{totalItems} Menu</span>
@@ -288,41 +313,43 @@ export default function CustomerQrMenu({
                             <button
                                 type="button"
                                 onClick={() => setIsOrderStatusModalOpen(true)}
-                                className="h-8 sm:h-9 px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 text-xs font-medium flex items-center gap-1.5 transition-colors"
+                                className="h-8 sm:h-9 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:border-white/[0.08] dark:text-slate-300 dark:hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                                 title="Status Pesanan Meja"
                             >
-                                <Receipt className="w-3.5 h-3.5 text-indigo-400" />
+                                <Receipt className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                                 <span className="hidden sm:inline">Status</span>
                             </button>
+
+                            <ThemeToggle />
                         </div>
 
                         {/* Title & Cafe Info */}
                         <div>
-                            <div className="flex items-center gap-1.5 text-indigo-300 font-mono text-[11px] uppercase tracking-wider">
+                            <div className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-300 font-mono text-[11px] uppercase tracking-wider font-semibold">
                                 <Store className="w-3 h-3" />
                                 <span>Pemesanan Digital Meja</span>
                             </div>
-                            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight mt-0.5">
+                            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight mt-0.5">
                                 Menu Kuliner {table.table_number}
                             </h1>
-                            <p className="text-xs text-slate-400 mt-1 max-w-lg leading-relaxed line-clamp-2 sm:line-clamp-none">
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-lg leading-relaxed line-clamp-2 sm:line-clamp-none">
                                 Pesan langsung dari meja Anda. Pesanan langsung diproses koki dapur & kasir tanpa antri.
                             </p>
                         </div>
 
                         {/* Active Order Alert (If Ongoing) */}
                         {active_order && (
-                            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2.5">
+                            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-between gap-2.5">
                                 <div className="flex items-center gap-2.5 min-w-0">
-                                    <Clock className="w-4 h-4 text-amber-400 animate-spin shrink-0" />
+                                    <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 animate-spin shrink-0" />
                                     <div className="min-w-0 text-xs">
-                                        <span className="text-amber-200 font-bold block truncate">
+                                        <span className="text-amber-900 dark:text-amber-200 font-bold block truncate">
                                             Pesanan #{active_order.token_number} ({active_order.order_status})
                                         </span>
                                     </div>
                                 </div>
                                 <Link
-                                    href={`/table/${table.qr_code_token}/order/${active_order.id}`}
+                                    href={`/table/${table.qr_code_token}/status/${active_order.id}`}
                                     className="h-7 px-2.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] flex items-center gap-1 shrink-0"
                                 >
                                     <span>Lacak</span>
@@ -333,7 +360,6 @@ export default function CustomerQrMenu({
 
                         {/* ============================================================
                             2. MOBILE-FRIENDLY QUICK ACTION CHIPS (HORIZONTAL SCROLL)
-                            Compact 1-row scrollable chips that don't crowd the screen
                         ============================================================ */}
                         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none w-full min-w-0">
                             <button
@@ -342,13 +368,13 @@ export default function CustomerQrMenu({
                                     setQuickFilter(quickFilter === 'chef' ? 'all' : 'chef');
                                     setSelectedCategory('all');
                                 }}
-                                className={`shrink-0 h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 border ${
+                                className={`shrink-0 h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 border cursor-pointer ${
                                     quickFilter === 'chef'
-                                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-200'
-                                        : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] text-slate-300'
+                                        ? 'bg-amber-100 border-amber-300 text-amber-800 dark:bg-amber-500/20 dark:border-amber-500/40 dark:text-amber-200'
+                                        : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:border-white/[0.08] dark:text-slate-300 dark:hover:text-white'
                                 }`}
                             >
-                                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                                <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                                 <span>Rekomendasi Koki</span>
                             </button>
 
@@ -358,31 +384,31 @@ export default function CustomerQrMenu({
                                     setQuickFilter(quickFilter === 'instant' ? 'all' : 'instant');
                                     setSelectedCategory('all');
                                 }}
-                                className={`shrink-0 h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 border ${
+                                className={`shrink-0 h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 border cursor-pointer ${
                                     quickFilter === 'instant'
-                                        ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-200'
-                                        : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] text-slate-300'
+                                        ? 'bg-indigo-100 border-indigo-300 text-indigo-800 dark:bg-indigo-500/20 dark:border-indigo-500/40 dark:text-indigo-200'
+                                        : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:border-white/[0.08] dark:text-slate-300 dark:hover:text-white'
                                 }`}
                             >
-                                <Zap className="w-3.5 h-3.5 text-indigo-400" />
+                                <Zap className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                                 <span>Cepat Saji (Instan)</span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={() => setIsPaymentGuideOpen(true)}
-                                className="shrink-0 h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 transition-all active:scale-95"
+                                className="shrink-0 h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:border-white/[0.08] dark:text-slate-300 dark:hover:text-white transition-all active:scale-95 cursor-pointer"
                             >
-                                <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
+                                <CreditCard className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                 <span>Cara Bayar</span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={() => setIsOrderStatusModalOpen(true)}
-                                className="shrink-0 h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 transition-all active:scale-95"
+                                className="shrink-0 h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:border-white/[0.08] dark:text-slate-300 dark:hover:text-white transition-all active:scale-95 cursor-pointer"
                             >
-                                <Receipt className="w-3.5 h-3.5 text-indigo-300" />
+                                <Receipt className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-300" />
                                 <span>Riwayat Meja</span>
                             </button>
                         </div>
@@ -395,7 +421,7 @@ export default function CustomerQrMenu({
                 <main className="max-w-5xl mx-auto w-full px-3.5 sm:px-6 pt-4 pb-36 space-y-4 sm:space-y-6 flex-1">
                     
                     {/* Sticky Search & Category Carousel */}
-                    <div className="sticky top-0 z-20 bg-[#07090E]/95 backdrop-blur-md pt-1.5 pb-2.5 border-b border-white/[0.06] space-y-2.5">
+                    <div className="sticky top-0 z-20 bg-slate-50/95 dark:bg-[#07090E]/95 backdrop-blur-md pt-1.5 pb-2.5 border-b border-slate-200 dark:border-white/[0.06] space-y-2.5">
                         {/* Search & View Toggle Row */}
                         <div className="flex items-center gap-2">
                             <div className="relative flex-1 min-w-0">
@@ -405,13 +431,13 @@ export default function CustomerQrMenu({
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     placeholder="Cari makanan, kopi, minuman..."
-                                    className="w-full h-10 bg-[#0E111B] border border-white/[0.08] focus:border-indigo-500/70 rounded-xl pl-9 pr-8 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
+                                    className="w-full h-10 bg-white dark:bg-[#0E111B] border border-slate-200 dark:border-white/[0.08] focus:border-indigo-500 dark:focus:border-indigo-500/70 rounded-xl pl-9 pr-8 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-colors shadow-xs dark:shadow-none"
                                 />
                                 {searchQuery && (
                                     <button
                                         type="button"
                                         onClick={() => setSearchQuery('')}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md hover:bg-white/[0.1] text-slate-400 hover:text-white flex items-center justify-center"
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md hover:bg-slate-100 dark:hover:bg-white/[0.1] text-slate-400 hover:text-slate-700 dark:hover:text-white flex items-center justify-center cursor-pointer"
                                     >
                                         <X className="w-3.5 h-3.5" />
                                     </button>
@@ -419,14 +445,14 @@ export default function CustomerQrMenu({
                             </div>
 
                             {/* View Switcher: 2-Col Grid vs List */}
-                            <div className="flex items-center bg-[#0E111B] border border-white/[0.08] rounded-xl p-0.5 shrink-0">
+                            <div className="flex items-center bg-white dark:bg-[#0E111B] border border-slate-200 dark:border-white/[0.08] rounded-xl p-0.5 shrink-0 shadow-xs dark:shadow-none">
                                 <button
                                     type="button"
                                     onClick={() => setViewMode('grid')}
-                                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                                         viewMode === 'grid'
                                             ? 'bg-indigo-600 text-white shadow-sm'
-                                            : 'text-slate-400 hover:text-white'
+                                            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                                     }`}
                                     title="Tampilan Grid 2-Kolom"
                                 >
@@ -435,10 +461,10 @@ export default function CustomerQrMenu({
                                 <button
                                     type="button"
                                     onClick={() => setViewMode('list')}
-                                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                                         viewMode === 'list'
                                             ? 'bg-indigo-600 text-white shadow-sm'
-                                            : 'text-slate-400 hover:text-white'
+                                            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                                     }`}
                                     title="Tampilan List Kompak"
                                 >
@@ -455,14 +481,20 @@ export default function CustomerQrMenu({
                                     setSelectedCategory('all');
                                     setQuickFilter('all');
                                 }}
-                                className={`shrink-0 min-h-[34px] px-3.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 active:scale-95 ${
+                                className={`shrink-0 min-h-[34px] px-3.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer ${
                                     selectedCategory === 'all' && quickFilter === 'all'
                                         ? 'bg-gradient-to-r from-[#4338CA] to-[#3730A3] text-white border border-indigo-400/35 shadow-sm'
-                                        : 'bg-[#0E111B] text-slate-400 hover:text-white border border-white/[0.06]'
+                                        : 'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-[#0E111B] dark:hover:bg-white/[0.06] dark:text-slate-400 dark:hover:text-white dark:border-white/[0.06]'
                                 }`}
                             >
                                 <span>Semua Menu</span>
-                                <span className="font-mono text-[10px] opacity-75 bg-black/25 px-1.5 py-0.5 rounded">
+                                <span
+                                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded ${
+                                        selectedCategory === 'all' && quickFilter === 'all'
+                                            ? 'bg-black/25 text-white'
+                                            : 'bg-slate-100 text-slate-600 dark:bg-black/25 dark:text-slate-300'
+                                    }`}
+                                >
                                     {products.length}
                                 </span>
                             </button>
@@ -479,14 +511,20 @@ export default function CustomerQrMenu({
                                             setSelectedCategory(String(cat.id));
                                             setQuickFilter('all');
                                         }}
-                                        className={`shrink-0 min-h-[34px] px-3.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 active:scale-95 ${
+                                        className={`shrink-0 min-h-[34px] px-3.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer ${
                                             isActive
                                                 ? 'bg-gradient-to-r from-[#4338CA] to-[#3730A3] text-white border border-indigo-400/35 shadow-sm'
-                                                : 'bg-[#0E111B] text-slate-400 hover:text-white border border-white/[0.06]'
+                                                : 'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-[#0E111B] dark:hover:bg-white/[0.06] dark:text-slate-400 dark:hover:text-white dark:border-white/[0.06]'
                                         }`}
                                     >
                                         <span>{cat.category_name}</span>
-                                        <span className="font-mono text-[10px] opacity-75 bg-black/25 px-1.5 py-0.5 rounded">
+                                        <span
+                                            className={`font-mono text-[10px] px-1.5 py-0.5 rounded ${
+                                                isActive
+                                                    ? 'bg-black/25 text-white'
+                                                    : 'bg-slate-100 text-slate-600 dark:bg-black/25 dark:text-slate-300'
+                                            }`}
+                                        >
                                             {count}
                                         </span>
                                     </button>
@@ -499,22 +537,22 @@ export default function CustomerQrMenu({
                     {selectedCategory === 'all' && quickFilter === 'all' && !searchQuery && featuredProduct && (
                         <div
                             onClick={() => setSelectedProductDetail(featuredProduct)}
-                            className="p-3 sm:p-4 rounded-2xl bg-[#0D101A] border border-amber-500/25 shadow-md flex items-center gap-3 sm:gap-4 cursor-pointer hover:border-amber-500/40 transition-all active:scale-[0.99] group"
+                            className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#0D101A] border border-amber-300/80 dark:border-amber-500/25 shadow-xs dark:shadow-md flex items-center gap-3 sm:gap-4 cursor-pointer hover:border-amber-400 dark:hover:border-amber-500/40 transition-all active:scale-[0.99] group"
                         >
                             <img
                                 src={getProductImage(featuredProduct)}
                                 alt={featuredProduct.product_name}
-                                className="w-20 h-20 sm:w-28 sm:h-28 rounded-xl object-cover shrink-0 bg-slate-900 border border-white/10"
+                                className="w-20 h-20 sm:w-28 sm:h-28 rounded-xl object-cover shrink-0 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10"
                             />
                             <div className="flex-1 min-w-0 space-y-1">
-                                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30">
                                     <Star className="w-3 h-3 fill-current" />
                                     <span>Paling Diminati</span>
                                 </div>
-                                <h3 className="text-sm sm:text-base font-bold text-white truncate group-hover:text-amber-200 transition-colors">
+                                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate group-hover:text-amber-700 dark:group-hover:text-amber-200 transition-colors">
                                     {featuredProduct.product_name}
                                 </h3>
-                                <div className="text-xs sm:text-sm font-mono font-bold text-emerald-400">
+                                <div className="text-xs sm:text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400">
                                     {formatRupiah(featuredProduct.selling_price)}
                                 </div>
                             </div>
@@ -524,7 +562,7 @@ export default function CustomerQrMenu({
                                     e.stopPropagation();
                                     addToCart(featuredProduct);
                                 }}
-                                className="h-9 px-3 rounded-xl bg-gradient-to-r from-[#4338CA] to-[#3730A3] text-white font-bold text-xs flex items-center gap-1 shrink-0 shadow-sm active:scale-95"
+                                className="h-9 px-3 rounded-xl bg-gradient-to-r from-[#4338CA] to-[#3730A3] text-white font-bold text-xs flex items-center gap-1 shrink-0 shadow-sm active:scale-95 cursor-pointer"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span className="hidden sm:inline">Pesan</span>
@@ -536,12 +574,12 @@ export default function CustomerQrMenu({
                         4. FOOD CARDS (RESPONSIVE: 2-COL MOBILE / 3-COL DESKTOP)
                     ============================================================ */}
                     {filteredProducts.length === 0 ? (
-                        <div className="text-center py-12 bg-[#0C0E16] rounded-2xl border border-white/[0.06] p-6">
-                            <Utensils className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-                            <h3 className="text-sm font-bold text-slate-200">
+                        <div className="text-center py-12 bg-white dark:bg-[#0C0E16] rounded-2xl border border-slate-200 dark:border-white/[0.06] p-6">
+                            <Utensils className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
+                            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-200">
                                 Menu Tidak Ditemukan
                             </h3>
-                            <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs mx-auto">
                                 Coba sesuaikan kata kunci pencarian atau bersihkan filter yang aktif.
                             </p>
                             <button
@@ -551,7 +589,7 @@ export default function CustomerQrMenu({
                                     setSelectedCategory('all');
                                     setQuickFilter('all');
                                 }}
-                                className="mt-3 px-3.5 py-1.5 text-xs font-semibold text-indigo-300 hover:text-white bg-indigo-950/40 border border-indigo-500/30 rounded-xl"
+                                className="mt-3 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-indigo-50 border border-indigo-200 dark:text-indigo-300 dark:hover:text-white dark:bg-indigo-950/40 dark:border-indigo-500/30 rounded-xl cursor-pointer"
                             >
                                 Reset Filter
                             </button>
@@ -569,12 +607,12 @@ export default function CustomerQrMenu({
                                 return (
                                     <div
                                         key={product.id}
-                                        className="group relative rounded-2xl bg-[#0C0E16] border border-white/[0.08] hover:border-indigo-500/35 overflow-hidden shadow-sm flex flex-col justify-between transition-all"
+                                        className="group relative rounded-2xl bg-white dark:bg-[#0C0E16] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-300 dark:hover:border-indigo-500/35 overflow-hidden shadow-xs dark:shadow-sm flex flex-col justify-between transition-all"
                                     >
                                         {/* Image Section */}
                                         <div
                                             onClick={() => setSelectedProductDetail(product)}
-                                            className="relative h-32 sm:h-40 w-full overflow-hidden bg-slate-900 cursor-pointer"
+                                            className="relative h-32 sm:h-40 w-full overflow-hidden bg-slate-100 dark:bg-slate-900 cursor-pointer"
                                             title="Ketuk untuk melihat rincian & catatan"
                                         >
                                             <img
@@ -585,7 +623,7 @@ export default function CustomerQrMenu({
                                                 }`}
                                                 loading="lazy"
                                             />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-[#0C0E16] via-transparent to-black/30 pointer-events-none" />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/20 dark:from-[#0C0E16] dark:via-transparent dark:to-black/30 pointer-events-none" />
 
                                             {/* Badges on Top */}
                                             <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
@@ -633,12 +671,12 @@ export default function CustomerQrMenu({
                                                 className="cursor-pointer"
                                             >
                                                 <h3
-                                                    className="text-xs sm:text-sm font-bold text-white tracking-tight leading-tight line-clamp-1 group-hover:text-indigo-200 transition-colors"
+                                                    className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-tight line-clamp-1 group-hover:text-indigo-700 dark:group-hover:text-indigo-200 transition-colors"
                                                     title={product.product_name}
                                                 >
                                                     {product.product_name}
                                                 </h3>
-                                                <div className="text-xs sm:text-sm font-bold font-mono text-emerald-400 mt-1">
+                                                <div className="text-xs sm:text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
                                                     {formatRupiah(product.selling_price)}
                                                 </div>
                                             </div>
@@ -650,9 +688,9 @@ export default function CustomerQrMenu({
                                                         type="button"
                                                         disabled={isOutOfStock}
                                                         onClick={() => addToCart(product)}
-                                                        className={`w-full min-h-[38px] sm:min-h-[40px] px-2 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+                                                        className={`w-full min-h-[38px] sm:min-h-[40px] px-2 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
                                                             isOutOfStock
-                                                                ? 'bg-white/[0.04] text-slate-500 border border-white/[0.06] cursor-not-allowed'
+                                                                ? 'bg-slate-100 text-slate-400 border border-slate-200 dark:bg-white/[0.04] dark:text-slate-500 dark:border-white/[0.06] cursor-not-allowed'
                                                                 : 'bg-gradient-to-r from-[#4338CA] to-[#3730A3] hover:from-[#3730A3] hover:to-[#312E81] text-white border border-indigo-400/30 shadow-sm'
                                                         }`}
                                                     >
@@ -661,22 +699,22 @@ export default function CustomerQrMenu({
                                                     </button>
                                                 ) : (
                                                     <div className="space-y-1">
-                                                        <div className="w-full min-h-[38px] flex items-center justify-between bg-[#08090D] border border-indigo-500/40 rounded-xl p-0.5">
+                                                        <div className="w-full min-h-[38px] flex items-center justify-between bg-slate-100 dark:bg-[#08090D] border border-indigo-300 dark:border-indigo-500/40 rounded-xl p-0.5">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => removeFromCart(product.id)}
-                                                                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.06] text-slate-200 flex items-center justify-center active:scale-95"
+                                                                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-transparent flex items-center justify-center active:scale-95 cursor-pointer"
                                                             >
                                                                 <Minus className="w-3.5 h-3.5" />
                                                             </button>
-                                                            <span className="font-mono font-bold text-xs text-white px-1">
+                                                            <span className="font-mono font-bold text-xs text-slate-900 dark:text-white px-1">
                                                                 {qtyInCart}
                                                             </span>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => addToCart(product)}
                                                                 disabled={qtyInCart >= product.stock_qty}
-                                                                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center active:scale-95 disabled:opacity-40"
+                                                                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center active:scale-95 disabled:opacity-40 cursor-pointer"
                                                             >
                                                                 <Plus className="w-3.5 h-3.5" />
                                                             </button>
@@ -685,7 +723,7 @@ export default function CustomerQrMenu({
                                                         <button
                                                             type="button"
                                                             onClick={() => setSelectedProductDetail(product)}
-                                                            className="w-full text-center text-[10px] text-slate-400 hover:text-indigo-300 truncate block py-0.5"
+                                                            className="w-full text-center text-[10px] text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300 truncate block py-0.5 cursor-pointer"
                                                         >
                                                             {cartItem.notes ? 'Catatan ✓' : '+ Catatan'}
                                                         </button>
@@ -710,11 +748,11 @@ export default function CustomerQrMenu({
                                 return (
                                     <div
                                         key={product.id}
-                                        className="p-3 rounded-2xl bg-[#0C0E16] border border-white/[0.08] hover:border-indigo-500/35 transition-all shadow-sm flex items-center gap-3 group"
+                                        className="p-3 rounded-2xl bg-white dark:bg-[#0C0E16] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-300 dark:hover:border-indigo-500/35 transition-all shadow-xs dark:shadow-sm flex items-center gap-3 group"
                                     >
                                         <div
                                             onClick={() => setSelectedProductDetail(product)}
-                                            className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-slate-900 shrink-0 cursor-pointer border border-white/10"
+                                            className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 shrink-0 cursor-pointer border border-slate-200 dark:border-white/10"
                                         >
                                             <img
                                                 src={photoUrl}
@@ -735,13 +773,13 @@ export default function CustomerQrMenu({
                                                 onClick={() => setSelectedProductDetail(product)}
                                                 className="cursor-pointer"
                                             >
-                                                <h3 className="text-xs sm:text-sm font-bold text-white tracking-tight leading-snug line-clamp-1 group-hover:text-indigo-200">
+                                                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-1 group-hover:text-indigo-700 dark:group-hover:text-indigo-200">
                                                     {product.product_name}
                                                 </h3>
-                                                <p className="text-[11px] text-slate-400 line-clamp-1 leading-normal">
+                                                <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-1 leading-normal">
                                                     {description}
                                                 </p>
-                                                <div className="text-xs sm:text-sm font-bold font-mono text-emerald-400 mt-0.5">
+                                                <div className="text-xs sm:text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
                                                     {formatRupiah(product.selling_price)}
                                                 </div>
                                             </div>
@@ -752,28 +790,28 @@ export default function CustomerQrMenu({
                                                         type="button"
                                                         disabled={isOutOfStock}
                                                         onClick={() => addToCart(product)}
-                                                        className="h-8 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#4338CA] to-[#3730A3] text-white flex items-center gap-1 active:scale-95 disabled:opacity-40"
+                                                        className="h-8 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#4338CA] to-[#3730A3] text-white flex items-center gap-1 active:scale-95 disabled:opacity-40 cursor-pointer"
                                                     >
                                                         <Plus className="w-3 h-3" />
                                                         <span>Tambah</span>
                                                     </button>
                                                 ) : (
-                                                    <div className="flex items-center gap-1.5 bg-[#08090D] border border-indigo-500/40 rounded-lg p-0.5">
+                                                    <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-[#08090D] border border-indigo-300 dark:border-indigo-500/40 rounded-lg p-0.5">
                                                         <button
                                                             type="button"
                                                             onClick={() => removeFromCart(product.id)}
-                                                            className="w-7 h-7 rounded bg-white/[0.06] text-white flex items-center justify-center"
+                                                            className="w-7 h-7 rounded bg-white dark:bg-white/[0.06] text-slate-700 dark:text-white border border-slate-200 dark:border-transparent flex items-center justify-center cursor-pointer"
                                                         >
                                                             <Minus className="w-3 h-3" />
                                                         </button>
-                                                        <span className="font-mono font-bold text-xs text-white px-1.5">
+                                                        <span className="font-mono font-bold text-xs text-slate-900 dark:text-white px-1.5">
                                                             {qtyInCart}
                                                         </span>
                                                         <button
                                                             type="button"
                                                             onClick={() => addToCart(product)}
                                                             disabled={qtyInCart >= product.stock_qty}
-                                                            className="w-7 h-7 rounded bg-indigo-600 text-white flex items-center justify-center disabled:opacity-40"
+                                                            className="w-7 h-7 rounded bg-indigo-600 text-white flex items-center justify-center disabled:opacity-40 cursor-pointer"
                                                         >
                                                             <Plus className="w-3 h-3" />
                                                         </button>
@@ -783,7 +821,7 @@ export default function CustomerQrMenu({
                                                 <button
                                                     type="button"
                                                     onClick={() => setSelectedProductDetail(product)}
-                                                    className="text-[11px] text-indigo-300 hover:text-white"
+                                                    className="text-[11px] text-indigo-600 hover:text-indigo-800 dark:text-indigo-300 dark:hover:text-white font-semibold cursor-pointer"
                                                 >
                                                     Detail
                                                 </button>
@@ -800,7 +838,7 @@ export default function CustomerQrMenu({
                     5. MOBILE SAFE FLOATING CHECKOUT BAR
                 ============================================================ */}
                 {totalItems > 0 && (
-                    <div className="fixed bottom-0 left-0 right-0 z-40 p-3 sm:p-4 pb-5 bg-gradient-to-t from-black via-[#07090E]/95 to-transparent pointer-events-none">
+                    <div className="fixed bottom-0 left-0 right-0 z-40 p-3 sm:p-4 pb-5 bg-gradient-to-t from-slate-50 via-slate-50/90 to-transparent dark:from-black dark:via-[#07090E]/95 dark:to-transparent pointer-events-none">
                         <div className="max-w-lg mx-auto pointer-events-auto">
                             <div className="bg-gradient-to-r from-[#1E1B4B] via-[#312E81] to-[#4338CA] border border-indigo-400/40 rounded-2xl p-3 sm:p-3.5 shadow-2xl flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-2.5 min-w-0">
@@ -912,6 +950,18 @@ export default function CustomerQrMenu({
                             onChange={(e) => setData('customer_name', e.target.value)}
                             error={errors.customer_name}
                         />
+
+                        {/* Optional Table PIN */}
+                        {pin_required && (
+                            <AcrylicInput
+                                label="PIN Keamanan Meja (Wajib)"
+                                required
+                                placeholder="Masukkan PIN yang tertera di meja"
+                                value={data.table_pin}
+                                onChange={(e) => setData('table_pin', e.target.value)}
+                                error={errors.table_pin}
+                            />
+                        )}
 
                         {/* Payment Selector */}
                         <div className="space-y-1">

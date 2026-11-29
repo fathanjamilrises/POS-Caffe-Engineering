@@ -1,0 +1,59 @@
+================================================================================
+KODE MERMAID FLOWCHART BAB 3 - FORMAT GRID PROPORSIONAL (3 BARIS SEIMBANG)
+ASPEK RASIO ~16:9 (PAS DI HALAMAN A4 WORD: TIDAK KEPANJANGAN & TIDAK KEKECILAN)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. FLOWCHART 1: ALUR PEMESANAN PELANGGAN (SUB-BAB 3.1)
+   Format 3 Baris Seimbang (Tinggi: 3 Baris | Lebar: 3-4 Node)
+--------------------------------------------------------------------------------
+flowchart TD
+    subgraph Row1 ["Tahap 1: Pemilihan Jalur & Menu"]
+        direction LR
+        A1(["Mulai (Pelanggan)"]) --> A2{"Pilihan Alur"}
+        A2 -->|"QR Meja"| A3["Scan QR Code Meja & Pilih Menu Digital"]
+        A2 -->|"Walk-In"| A4["Datang ke Kasir & Input Menu POS"]
+    end
+
+    subgraph Row2 ["Tahap 2: Pembayaran & Penerbitan Token"]
+        direction LR
+        B1["Konfirmasi Pesanan (Pending)"] --> B2["Pembayaran di Kasir (Tunai / QRIS)"] --> B3["Cetak Struk Thermal & No. Token (#Token)"]
+    end
+
+    subgraph Row3 ["Tahap 3: Penyajian & Selesai"]
+        direction LR
+        C1["Menunggu & Pantau Status Pesanan"] --> C2["Kasir Panggil Token (#Token)"] --> C3["Serah Terima Pesanan (Served)"] --> C4(["Selesai"])
+    end
+
+    %% Koneksi Alur Antar-Baris
+    A3 --> B1
+    A4 --> B2
+    B3 --> C1
+
+
+--------------------------------------------------------------------------------
+2. FLOWCHART 2: ALUR OPERASIONAL PETUGAS KASIR & DAPUR (SUB-BAB 3.2)
+   Format 3 Baris Seimbang (Tinggi: 3 Baris | Lebar: 4 Node)
+--------------------------------------------------------------------------------
+flowchart TD
+    subgraph Baris1 ["Tahap 1: Staf Kasir (Buka Shift & Transaksi)"]
+        direction LR
+        K1(["Kasir Login & Buka Shift (Modal Awal)"]) --> K2["Input Pesanan Walk-in / Verifikasi QR Meja"] --> K3["Pembayaran Tunai / QRIS Dinamis"] --> K4["DB::Transaction (Potong Stok & Cetak Struk)"]
+    end
+
+    subgraph Baris2 ["Tahap 2: Pemrosesan Dapur (KDS) & Produk Instan"]
+        direction LR
+        R1{"Perlu Dapur?\n(requires_kitchen)"}
+        R1 -->|"Tidak (Instan)"| R2["Kasir Siapkan Produk Instan (Minuman/Snack)"]
+        R1 -->|"Ya (Olahan)"| R3["Tiket Masuk KDS & Alarm Audio Berdering"] --> R4["Koki Acknowledge, Masak (Timer) & Bawa ke Kasir"]
+    end
+
+    subgraph Baris3 ["Tahap 3: Serah Terima (Handshake) & Tutup Shift"]
+        direction LR
+        S1["Kasir Terima Makanan (Status: Ready)"] --> S2["Panggil #Token & Tekan 'Served' (Meja Kosong)"] --> S3["Tutup Shift Kasir (Hitung Kas & Rekap Omzet)"] --> S4(["Selesai (P&L Riil)"])
+    end
+
+    %% Koneksi Alur Antar-Baris
+    K4 --> R1
+    R2 --> S1
+    R4 --> S1

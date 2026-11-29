@@ -26,6 +26,7 @@ import AdminAcrylicLayout from '@/Layouts/AdminAcrylicLayout';
 import AcrylicModal from '@/Components/Acrylic/AcrylicModal';
 import AcrylicInput from '@/Components/Acrylic/AcrylicInput';
 import SpecularButton from '@/Components/Acrylic/SpecularButton';
+import ProductImageUploader from '@/Components/ProductImageUploader';
 import { useBarcodeScanner } from '@/Hooks/useBarcodeScanner';
 import { toast } from '@/Services/toast';
 
@@ -79,13 +80,16 @@ export default function AdminDashboard({
     const {
         data: editData,
         setData: setEditData,
-        put: putProduct,
+        post: postEditProduct,
         processing: editProcessing,
         errors: editErrors,
     } = useForm({
+        _method: 'put',
         category_id: '',
         barcode: '',
+        image: null,
         image_url: '',
+        remove_image: false,
         product_name: '',
         cost_price: 0,
         selling_price: 0,
@@ -104,6 +108,7 @@ export default function AdminDashboard({
     } = useForm({
         category_id: categories?.[0]?.id || '',
         barcode: '',
+        image: null,
         image_url: '',
         product_name: '',
         cost_price: '',
@@ -280,9 +285,12 @@ export default function AdminDashboard({
     const handleOpenEdit = (product) => {
         setSelectedProduct(product);
         setEditData({
+            _method: 'put',
             category_id: product.category_id,
             barcode: product.barcode || '',
+            image: null,
             image_url: product.image_url || '',
+            remove_image: false,
             product_name: product.product_name,
             cost_price: product.cost_price,
             selling_price: product.selling_price,
@@ -296,7 +304,8 @@ export default function AdminDashboard({
     const handleSubmitEdit = (e) => {
         e.preventDefault();
         if (!selectedProduct) return;
-        putProduct(`/admin/products/${selectedProduct.id}`, {
+        postEditProduct(`/admin/products/${selectedProduct.id}`, {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => setIsEditModalOpen(false),
         });
@@ -326,6 +335,7 @@ export default function AdminDashboard({
     const handleSubmitCreate = (e) => {
         e.preventDefault();
         postProduct('/admin/products', {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
                 setIsCreateModalOpen(false);
@@ -960,21 +970,21 @@ export default function AdminDashboard({
                                                 <td className="py-3.5 px-4 text-xs">
                                                     <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold ${
                                                         o.payment_method === 'qris'
-                                                            ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/25'
-                                                            : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25'
+                                                            ? 'bg-indigo-100 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25'
+                                                            : 'bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25'
                                                     }`}>
                                                         {o.payment_method?.toUpperCase()}
                                                     </span>
                                                 </td>
-                                                <td className="py-3.5 px-4 text-right font-mono text-slate-400 text-xs">
+                                                <td className="py-3.5 px-4 text-right font-mono text-slate-600 dark:text-slate-400 text-xs">
                                                     {formatRupiah(o.total_cost)}
                                                 </td>
-                                                <td className="py-3.5 px-4 text-right font-mono font-bold text-white text-xs">
+                                                <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white text-xs">
                                                     {formatRupiah(o.total_amount)}
                                                 </td>
                                                 <td className="py-3.5 px-4 text-right font-mono text-xs">
-                                                    <div className="text-slate-200">{formatRupiah(o.amount_received)}</div>
-                                                    <div className="text-emerald-400 font-semibold mt-0.5">Kembali: {formatRupiah(o.change_amount)}</div>
+                                                    <div className="text-slate-700 dark:text-slate-200">{formatRupiah(o.amount_received)}</div>
+                                                    <div className="text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">Kembali: {formatRupiah(o.change_amount)}</div>
                                                 </td>
                                                 <td className="py-3.5 px-4 text-center">
                                                     <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
@@ -1039,23 +1049,23 @@ export default function AdminDashboard({
                                         <div className="flex items-center justify-between mb-2">
                                             <span className="text-base font-bold text-slate-900 dark:text-white">{table.table_number}</span>
                                             <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-full ${
-                                                isAvailable ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'
+                                                isAvailable ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
                                             }`}>
-                                                <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                                                <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-amber-500 dark:bg-amber-400'}`} />
                                                 <span>{isAvailable ? 'Kosong' : 'Terisi'}</span>
                                             </span>
                                         </div>
-                                        <div className="text-xs text-slate-400 flex items-center gap-1.5">
-                                            <QrCode className="w-3.5 h-3.5 text-indigo-400" />
-                                            <span className="font-mono text-slate-300">{table.qr_code_token ? table.qr_code_token.substring(0, 8) + '...' : '—'}</span>
+                                        <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                                            <QrCode className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                                            <span className="font-mono text-slate-700 dark:text-slate-300">{table.qr_code_token ? table.qr_code_token.substring(0, 8) + '...' : '—'}</span>
                                         </div>
                                         {table.orders_count > 0 && (
-                                            <div className="mt-2 text-xs font-semibold text-amber-300">
+                                            <div className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
                                                 {table.orders_count} pesanan aktif
                                             </div>
                                         )}
                                     </div>
-                                    <div className="pt-2 border-t border-white/[0.06]">
+                                    <div className="pt-2 border-t border-slate-200 dark:border-white/[0.06]">
                                         <select
                                             value={table.status}
                                             onChange={(e) => handleTableStatusChange(table.id, e.target.value)}
@@ -1353,17 +1363,32 @@ export default function AdminDashboard({
                             label="Barcode (Opsional)"
                             value={editData.barcode}
                             onChange={(e) => setEditData('barcode', e.target.value)}
-                            inputClassName="font-mono text-indigo-300"
+                            inputClassName="font-mono text-indigo-700 dark:text-indigo-300"
                             placeholder="Contoh: 8991001"
                         />
                     </div>
 
-                    <AcrylicInput
-                        label="URL Foto Produk (Opsional)"
-                        value={editData.image_url}
-                        onChange={(e) => setEditData('image_url', e.target.value)}
-                        placeholder="https://images.unsplash.com/... atau /images/menu.jpg"
-                        error={editErrors.image_url}
+                    <ProductImageUploader
+                        key={`dash-edit-img-${selectedProduct?.id || 'none'}`}
+                        label="Foto Menu (Opsional)"
+                        currentImageUrl={editData.remove_image ? '' : editData.image_url}
+                        selectedFile={editData.image}
+                        onFileSelect={(file) => {
+                            setEditData((prev) => ({
+                                ...prev,
+                                image: file,
+                                remove_image: false,
+                            }));
+                        }}
+                        onRemove={() => {
+                            setEditData((prev) => ({
+                                ...prev,
+                                image: null,
+                                image_url: '',
+                                remove_image: true,
+                            }));
+                        }}
+                        error={editErrors.image || editErrors.image_url}
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1499,16 +1524,18 @@ export default function AdminDashboard({
                             value={createData.barcode}
                             onChange={(e) => setCreateData('barcode', e.target.value)}
                             placeholder="Contoh: 8991005"
-                            inputClassName="font-mono text-indigo-300"
+                            inputClassName="font-mono text-indigo-700 dark:text-indigo-300"
                         />
                     </div>
 
-                    <AcrylicInput
-                        label="URL Foto Produk (Opsional)"
-                        value={createData.image_url}
-                        onChange={(e) => setCreateData('image_url', e.target.value)}
-                        placeholder="https://images.unsplash.com/... atau /images/menu.jpg"
-                        error={createErrors.image_url}
+                    <ProductImageUploader
+                        key={`dash-create-img-${isCreateModalOpen ? 'open' : 'closed'}`}
+                        label="Foto Menu (Opsional)"
+                        currentImageUrl=""
+                        selectedFile={createData.image}
+                        onFileSelect={(file) => setCreateData('image', file)}
+                        onRemove={() => setCreateData('image', null)}
+                        error={createErrors.image || createErrors.image_url}
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1825,14 +1852,14 @@ export default function AdminDashboard({
                     </>
                 }
             >
-                <div className="space-y-3 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-slate-200">
-                    <div className="text-sm font-semibold text-rose-300">
+                <div className="space-y-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-slate-700 dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-slate-200">
+                    <div className="text-sm font-semibold text-rose-700 dark:text-rose-300">
                         Menu ini akan dihapus dari daftar penjualan
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                         Menu tidak akan lagi tampil di layar kasir maupun menu QR meja pelanggan.
                     </p>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         Catatan transaksi dan laporan keuangan sebelumnya yang memuat menu ini tetap tersimpan dengan aman.
                     </p>
                 </div>

@@ -400,14 +400,14 @@ export default function AdminSidebar({ isOpenMobile = false, onCloseMobile = () 
                     <button
                         type="button"
                         onClick={() => setShowLogoutModal(false)}
-                        className="px-4 py-2.5 text-sm font-medium text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl transition-colors min-h-[44px]"
+                        className="px-4 py-2.5 text-sm font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 dark:text-slate-300 dark:hover:text-white dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:border-white/[0.08] rounded-xl transition-colors min-h-[44px] cursor-pointer"
                     >
                         Batal, Tetap di Halaman
                     </button>
                     <button
                         type="button"
                         onClick={handleConfirmLogout}
-                        className="px-5 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 border border-rose-500/40 rounded-xl transition-all shadow-sm min-h-[44px] flex items-center gap-2 active:scale-95"
+                        className="px-5 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 border border-rose-500/40 rounded-xl transition-all shadow-sm min-h-[44px] flex items-center gap-2 active:scale-95 cursor-pointer"
                     >
                         <LogOut className="w-4 h-4" />
                         <span>Ya, Keluar Sesi</span>
@@ -415,19 +415,19 @@ export default function AdminSidebar({ isOpenMobile = false, onCloseMobile = () 
                 </div>
             }
         >
-            <div className="py-2 text-sm text-slate-300 space-y-2.5">
+            <div className="py-2 text-sm text-slate-700 dark:text-slate-300 space-y-2.5">
                 <p>
                     Anda sedang aktif sebagai{' '}
-                    <strong className="text-white font-semibold">
+                    <strong className="text-slate-900 dark:text-white font-semibold">
                         {user?.full_name || 'Staff'}
                     </strong>{' '}
                     dengan hak akses{' '}
-                    <span className="font-mono text-indigo-300 uppercase font-semibold">
+                    <span className="font-mono text-indigo-600 dark:text-indigo-300 uppercase font-bold">
                         {user?.role || 'PENGGUNA'}
                     </span>
                     .
                 </p>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                     Sesi Anda pada sistem ini akan ditutup dan Anda akan dialihkan kembali ke halaman masuk (login).
                 </p>
             </div>

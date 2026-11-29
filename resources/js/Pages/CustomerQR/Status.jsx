@@ -23,6 +23,7 @@ import AcrylicCard from '@/Components/Acrylic/AcrylicCard';
 import AcrylicBadge from '@/Components/Acrylic/AcrylicBadge';
 import SpecularButton from '@/Components/Acrylic/SpecularButton';
 import AcrylicModal from '@/Components/Acrylic/AcrylicModal';
+import ThemeToggle from '@/Components/Theme/ThemeToggle';
 import { toast } from '@/Services/toast';
 
 export default function CustomerQrStatus({ table, order }) {
@@ -118,6 +119,9 @@ export default function CustomerQrStatus({ table, order }) {
             <Head title={`Status Pesanan #${order.token_number} - Kasir App`} />
 
             <div className="w-full max-w-xl mx-auto space-y-6">
+                <div className="flex justify-end">
+                    <ThemeToggle />
+                </div>
                 {/* Hero Token Header Card */}
                 <AcrylicCard
                     className="p-6 text-center bg-[#0B0D13] border-white/[0.06]"

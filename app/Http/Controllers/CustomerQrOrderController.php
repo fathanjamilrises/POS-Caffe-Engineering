@@ -11,6 +11,7 @@ use App\Services\PosOrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,6 +20,23 @@ class CustomerQrOrderController extends Controller
     public function __construct(
         protected PosOrderService $posService,
     ) {}
+
+    /**
+     * Permanent QR gateway: resolves a table's static QR code and redirects
+     * to its current dynamic session token URL.
+     */
+    public function scanRedirect(string $staticCode): RedirectResponse
+    {
+        $table = DiningTable::where('static_qr_code', $staticCode)->firstOrFail();
+
+        if (empty($table->qr_code_token)) {
+            $table->update(['qr_code_token' => Str::random(32)]);
+        }
+
+        return redirect()->route('table.menu', [
+            'token' => $table->qr_code_token,
+        ]);
+    }
 
     /**
      * Display the digital menu for customer after scanning table QR code.
@@ -59,7 +77,7 @@ class CustomerQrOrderController extends Controller
 
         // 1. Anti-Spam Rate Limiter (Anti-Customer Iseng Flood Attack)
         $maxAttempts = (int) SystemSetting::get('qr_rate_limit_per_minute', 3);
-        $rateKey = 'qr_order:' . $request->ip() . ':' . $table->id;
+        $rateKey = 'qr_order:'.$request->ip().':'.$table->id;
         if (RateLimiter::tooManyAttempts($rateKey, $maxAttempts)) {
             $seconds = RateLimiter::availableIn($rateKey);
 

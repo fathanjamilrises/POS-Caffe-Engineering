@@ -494,7 +494,7 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
                         )}
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
                         {filteredTickets.map((ticket) => {
                             const elapsed = getElapsedTime(ticket);
                             const isWaiting = ticket.ticket_status === 'waiting';
@@ -506,70 +506,70 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
                             return (
                                 <div
                                     key={ticket.id}
-                                    className={`rounded-xl border bg-[#0B0D13] flex flex-col justify-between overflow-hidden shadow-sm transition-all duration-200 ${
+                                    className={`rounded-xl border bg-white dark:bg-[#0B0D13] flex flex-col justify-between overflow-hidden shadow-xs dark:shadow-sm transition-all duration-200 ${
                                         isUrgentDelay
                                             ? 'border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.35)] animate-pulse'
                                             : isWaiting
-                                            ? 'border-white/[0.08] border-t-2 border-t-rose-500'
+                                            ? 'border-slate-200 dark:border-white/[0.08] border-t-2 border-t-rose-500'
                                             : isCooking
-                                            ? 'border-white/[0.08] border-t-2 border-t-amber-400'
+                                            ? 'border-slate-200 dark:border-white/[0.08] border-t-2 border-t-amber-500 dark:border-t-amber-400'
                                             : isDelivered
-                                            ? 'border-white/[0.08] border-t-2 border-t-indigo-400'
-                                            : 'border-white/[0.08] border-t-2 border-t-emerald-500 opacity-75'
+                                            ? 'border-slate-200 dark:border-white/[0.08] border-t-2 border-t-indigo-500 dark:border-t-indigo-400'
+                                            : 'border-slate-200 dark:border-white/[0.08] border-t-2 border-t-emerald-500 opacity-85 dark:opacity-75'
                                     }`}
                                 >
                                     {/* 1. Header: 2 Baris Bersih & Bebas Tabrakan */}
-                                    <div className="p-3.5 border-b border-white/[0.06] bg-[#07080C] space-y-2">
-                                        {/* Baris 1: Token & Status Badge (Hanya 2 elemen, tidak akan bertumpuk) */}
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white">
+                                    <div className="p-3.5 border-b border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-[#07080C] space-y-2">
+                                        {/* Baris 1: Token & Status Badge (Flex wrap agar tidak pernah terpotong) */}
+                                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                                            <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-slate-900 dark:text-white">
                                                 #{ticket.token_number}
                                             </span>
 
                                             {/* Status Badge + Live Timer */}
                                             <div className="shrink-0">
                                                 {elapsed.isCritical && (isWaiting || isCooking) ? (
-                                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-rose-600 text-white animate-pulse">
-                                                        <Flame className="w-3.5 h-3.5 text-white" />
+                                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-rose-600 text-white animate-pulse">
+                                                        <Flame className="w-3.5 h-3.5 text-white shrink-0" />
                                                         <span>TERLAMBAT ({elapsed.text})</span>
                                                     </div>
                                                 ) : isWaiting ? (
                                                     <div
-                                                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold ${
+                                                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border ${
                                                             elapsed.isUrgent
-                                                                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse'
-                                                                : 'bg-rose-500/10 text-rose-300 border border-rose-500/25'
+                                                                ? 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40 animate-pulse'
+                                                                : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/25'
                                                         }`}
                                                     >
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 dark:bg-rose-400 shrink-0" />
                                                         <span>Menunggu</span>
-                                                        <span className="text-slate-400">•</span>
+                                                        <span className="text-slate-400 dark:text-slate-400">•</span>
                                                         <span>{elapsed.text}</span>
                                                     </div>
                                                 ) : isCooking ? (
-                                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse shrink-0" />
                                                         <span>Dimasak</span>
-                                                        <span className="text-slate-400">•</span>
+                                                        <span className="text-slate-400 dark:text-slate-400">•</span>
                                                         <span>{elapsed.text}</span>
                                                     </div>
                                                 ) : null}
 
                                                 {isDelivered && (
-                                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-indigo-100 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400 shrink-0" />
                                                         <span>Di Kasir</span>
-                                                        <span className="text-slate-400">•</span>
+                                                        <span className="text-slate-400 dark:text-slate-400">•</span>
                                                         <span>{elapsed.text}</span>
                                                     </div>
                                                 )}
 
                                                 {isCompleted && (
-                                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+                                                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                                         <span>Selesai</span>
                                                         {elapsed.text && (
-                                                            <span className="text-slate-400 font-normal">
+                                                            <span className="text-emerald-700/80 dark:text-slate-400 font-normal">
                                                                 ({elapsed.text})
                                                             </span>
                                                         )}
@@ -579,17 +579,17 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
                                         </div>
 
                                         {/* Baris 2: Badge Meja/Bungkus & Nama Pelanggan (Terpisah jelas) */}
-                                        <div className="flex items-center gap-2 pt-1 border-t border-white/[0.04]">
+                                        <div className="flex items-center gap-2 pt-1.5 border-t border-slate-200/80 dark:border-white/[0.04]">
                                             {ticket.order?.table ? (
-                                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 shrink-0">
+                                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-100 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25 shrink-0">
                                                     {ticket.order.table.table_number.toLowerCase().startsWith('meja') ? ticket.order.table.table_number : `Meja ${ticket.order.table.table_number}`}
                                                 </span>
                                             ) : (
-                                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">
+                                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25 shrink-0">
                                                     {ticket.order?.customer_name?.includes('Bungkus') ? 'Bungkus' : 'Kasir (Ambil Mandiri)'}
                                                 </span>
                                             )}
-                                            <span className="text-[11px] font-mono text-slate-400 truncate">
+                                            <span className="text-xs font-mono text-slate-600 dark:text-slate-400 truncate">
                                                 {ticket.order?.customer_name || 'Pelanggan'} •{' '}
                                                 {ticket.order?.order_source === 'qr_table'
                                                     ? 'QR HP'
@@ -602,18 +602,18 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
                                     <div className="p-4 flex-1 space-y-3">
                                         {/* Quantity & Product Name */}
                                         <div className="flex items-start gap-3">
-                                            <span className="text-2xl font-black font-mono text-indigo-400 shrink-0 leading-none mt-0.5">
+                                            <span className="text-2xl font-black font-mono text-indigo-600 dark:text-indigo-400 shrink-0 leading-none mt-0.5">
                                                 {ticket.order_item?.quantity}x
                                             </span>
-                                            <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
+                                            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
                                                 {ticket.order_item?.product?.product_name || 'Menu Dapur'}
                                             </h3>
                                         </div>
 
                                         {/* Catatan Khusus (Hanya tampil jika ada) */}
                                         {ticket.order_item?.notes && (
-                                            <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs">
-                                                <span className="font-bold text-amber-300 font-mono text-[10px] uppercase block mb-0.5">
+                                            <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-200 text-xs">
+                                                <span className="font-bold text-amber-700 dark:text-amber-300 font-mono text-[10px] uppercase block mb-0.5">
                                                     Catatan:
                                                 </span>
                                                 "{ticket.order_item.notes}"
@@ -622,12 +622,12 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
                                     </div>
 
                                     {/* 3. Footer: Tombol Aksi Koki (Min 44px) */}
-                                    <div className="p-3 border-t border-white/[0.06] bg-[#07080C]">
+                                    <div className="p-3 border-t border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-[#07080C]">
                                         {isWaiting && (
                                             <button
                                                 type="button"
                                                 onClick={() => handleUpdateStatus(ticket.id, 'cooking')}
-                                                className="w-full min-h-[46px] sm:min-h-[48px] px-4 py-2 rounded-xl bg-gradient-to-b from-[#4F46E5] to-[#3730A3] hover:from-[#4338CA] hover:to-[#312E81] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border border-indigo-400/30 shadow-sm active:scale-[0.98] transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]"
+                                                className="w-full min-h-[46px] sm:min-h-[48px] px-4 py-2 rounded-xl bg-gradient-to-b from-[#4F46E5] to-[#3730A3] hover:from-[#4338CA] hover:to-[#312E81] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border border-indigo-400/30 shadow-sm active:scale-[0.98] transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] cursor-pointer"
                                             >
                                                 <Flame className="w-4 h-4 text-amber-300 shrink-0" />
                                                 <span>Mulai Masak</span>
@@ -638,7 +638,7 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
                                             <button
                                                 type="button"
                                                 onClick={() => handleUpdateStatus(ticket.id, 'delivered_to_cashier')}
-                                                className="w-full min-h-[46px] sm:min-h-[48px] px-4 py-2 rounded-xl bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border border-amber-400/30 shadow-sm active:scale-[0.98] transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]"
+                                                className="w-full min-h-[46px] sm:min-h-[48px] px-4 py-2 rounded-xl bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border border-amber-400/30 shadow-sm active:scale-[0.98] transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] cursor-pointer"
                                             >
                                                 <Check className="w-4 h-4 text-white shrink-0" />
                                                 <span>Selesai Masak &rarr; Bawa ke Kasir</span>
@@ -647,14 +647,14 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
 
                                         {isDelivered && (
                                             <div className="flex items-center justify-between gap-2">
-                                                <div className="min-h-[42px] flex-1 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center gap-1.5 text-xs font-mono font-semibold px-2 text-center">
-                                                    <Clock className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                                                    <span>Di Meja Kasir (Menunggu Serah Terima)</span>
+                                                <div className="min-h-[42px] flex-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-300 flex items-center justify-center gap-1.5 text-xs font-mono font-semibold px-2.5 text-center">
+                                                    <Clock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                                                    <span>Di Meja Kasir</span>
                                                 </div>
                                                 <button
                                                     type="button"
                                                     onClick={() => handleUpdateStatus(ticket.id, 'completed')}
-                                                    className="min-h-[42px] px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 hover:text-white text-xs font-semibold transition-colors active:scale-95 shrink-0"
+                                                    className="min-h-[42px] px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:border-white/[0.08] dark:text-slate-300 dark:hover:text-white text-xs font-semibold transition-colors active:scale-95 shrink-0 cursor-pointer"
                                                     title="Tandai tiket ini selesai jika sudah diserahkan langsung"
                                                 >
                                                     Selesaikan
@@ -663,8 +663,8 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
                                         )}
 
                                         {isCompleted && (
-                                            <div className="min-h-[42px] rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 flex items-center justify-center gap-2 text-xs font-mono font-bold">
-                                                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                                            <div className="min-h-[42px] px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/25 dark:text-emerald-300 flex items-center justify-center gap-2 text-xs font-mono font-bold">
+                                                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                                 <span>Pesanan Selesai Disajikan</span>
                                             </div>
                                         )}

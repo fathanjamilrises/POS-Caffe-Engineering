@@ -20,6 +20,7 @@ class DiningTableFactory extends Factory
     {
         return [
             'table_number' => 'T-'.fake()->unique()->numberBetween(1, 100),
+            'static_qr_code' => 'TBL-'.strtoupper(Str::random(10)),
             'qr_code_token' => Str::random(32),
             'status' => 'available',
         ];
