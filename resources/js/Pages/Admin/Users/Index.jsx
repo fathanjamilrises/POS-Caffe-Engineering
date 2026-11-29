@@ -189,29 +189,29 @@ export default function AdminUsersIndex({
         switch (role) {
             case 'admin':
                 return (
-                    <span className="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-950/60 text-indigo-300 border border-indigo-500/30 whitespace-nowrap inline-flex items-center gap-1.5">
-                        <Shield className="w-3.5 h-3.5 text-indigo-400" />
+                    <span className="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-500/30 whitespace-nowrap inline-flex items-center gap-1.5">
+                        <Shield className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                         <span>Administrator</span>
                     </span>
                 );
             case 'kasir':
                 return (
-                    <span className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-500/30 whitespace-nowrap inline-flex items-center gap-1.5">
-                        <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-500/30 whitespace-nowrap inline-flex items-center gap-1.5">
+                        <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         <span>Kasir POS</span>
                     </span>
                 );
             case 'dapur':
                 return (
-                    <span className="px-3 py-1 rounded-lg text-xs font-bold bg-amber-950/60 text-amber-300 border border-amber-500/30 whitespace-nowrap inline-flex items-center gap-1.5">
-                        <ChefHat className="w-3.5 h-3.5 text-amber-400" />
+                    <span className="px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-500/30 whitespace-nowrap inline-flex items-center gap-1.5">
+                        <ChefHat className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                         <span>Koki Dapur</span>
                     </span>
                 );
             default:
                 return (
-                    <span className="px-3 py-1 rounded-lg text-xs font-bold bg-white/[0.04] text-slate-300 border border-white/[0.08] whitespace-nowrap inline-flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-white/[0.04] dark:text-slate-300 dark:border-white/[0.08] whitespace-nowrap inline-flex items-center gap-1.5">
+                        <User className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                         <span className="capitalize">{role}</span>
                     </span>
                 );
@@ -270,9 +270,9 @@ export default function AdminUsersIndex({
                             setRoleFilter('all');
                             triggerFilter({ role: 'all' });
                         }}
-                        className={`p-5 rounded-2xl text-left transition-all shadow-xs dark:shadow-sm flex flex-col justify-between group cursor-pointer ${
+                        className={`p-5 rounded-2xl text-left transition-all shadow-xs dark:shadow-sm flex flex-col justify-between group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 ${
                             roleFilter === 'all'
-                                ? 'bg-indigo-50/80 border border-indigo-400/50 ring-1 ring-indigo-400/30 dark:bg-gradient-to-br dark:from-[#1E1B4B]/70 dark:via-[#141829] dark:to-[#0C0E16] dark:border-indigo-500/40 dark:ring-indigo-500/20'
+                                ? 'bg-indigo-50 border border-indigo-400 ring-1 ring-indigo-400/30 dark:bg-[#121528] dark:border-indigo-500/60 dark:ring-indigo-500/25'
                                 : 'bg-white dark:bg-[#0C0E16] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.14]'
                         }`}
                         title="Tampilkan semua pengguna"
@@ -304,9 +304,9 @@ export default function AdminUsersIndex({
                             setRoleFilter(next);
                             triggerFilter({ role: next });
                         }}
-                        className={`p-5 rounded-2xl text-left transition-all shadow-xs dark:shadow-sm flex flex-col justify-between group cursor-pointer ${
+                        className={`p-5 rounded-2xl text-left transition-all shadow-xs dark:shadow-sm flex flex-col justify-between group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 ${
                             roleFilter === 'admin'
-                                ? 'bg-indigo-50/80 border border-indigo-400/50 ring-1 ring-indigo-400/30 dark:bg-gradient-to-br dark:from-indigo-950/60 dark:via-[#141829] dark:to-[#0C0E16] dark:border-indigo-400/50 dark:ring-indigo-500/30'
+                                ? 'bg-indigo-50 border border-indigo-400 ring-1 ring-indigo-400/30 dark:bg-[#121528] dark:border-indigo-500/60 dark:ring-indigo-500/25'
                                 : 'bg-white dark:bg-[#0C0E16] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.14]'
                         }`}
                         title="Filter hanya Administrator"
@@ -342,9 +342,9 @@ export default function AdminUsersIndex({
                             setRoleFilter(next);
                             triggerFilter({ role: next });
                         }}
-                        className={`p-5 rounded-2xl text-left transition-all shadow-xs dark:shadow-sm flex flex-col justify-between group cursor-pointer ${
+                        className={`p-5 rounded-2xl text-left transition-all shadow-xs dark:shadow-sm flex flex-col justify-between group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                             roleFilter === 'kasir'
-                                ? 'bg-emerald-50/80 border border-emerald-400/50 ring-1 ring-emerald-400/30 dark:bg-gradient-to-br dark:from-emerald-950/40 dark:via-[#0F1D1B] dark:to-[#0C0E16] dark:border-emerald-500/50 dark:ring-emerald-500/30'
+                                ? 'bg-emerald-50 border border-emerald-400 ring-1 ring-emerald-400/30 dark:bg-[#0D1917] dark:border-emerald-500/60 dark:ring-emerald-500/25'
                                 : 'bg-white dark:bg-[#0C0E16] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.14]'
                         }`}
                         title="Filter hanya Staff Kasir"
@@ -380,9 +380,9 @@ export default function AdminUsersIndex({
                             setRoleFilter(next);
                             triggerFilter({ role: next });
                         }}
-                        className={`p-5 rounded-2xl text-left transition-all shadow-xs dark:shadow-sm flex flex-col justify-between group cursor-pointer ${
+                        className={`p-5 rounded-2xl text-left transition-all shadow-xs dark:shadow-sm flex flex-col justify-between group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${
                             roleFilter === 'dapur'
-                                ? 'bg-amber-50/80 border border-amber-400/50 ring-1 ring-amber-400/30 dark:bg-gradient-to-br dark:from-amber-950/40 dark:via-[#1C160F] dark:to-[#0C0E16] dark:border-amber-500/50 dark:ring-amber-500/30'
+                                ? 'bg-amber-50 border border-amber-400 ring-1 ring-amber-400/30 dark:bg-[#19150E] dark:border-amber-500/60 dark:ring-amber-500/25'
                                 : 'bg-white dark:bg-[#0C0E16] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.14]'
                         }`}
                         title="Filter hanya Koki Dapur"
@@ -737,7 +737,7 @@ export default function AdminUsersIndex({
                         value={createData.username}
                         onChange={(e) => setCreateData('username', e.target.value.toLowerCase().trim())}
                         error={createErrors.username}
-                        inputClassName="font-mono text-indigo-300"
+                        inputClassName="font-mono text-indigo-700 dark:text-indigo-300"
                         required
                     />
 
@@ -848,7 +848,7 @@ export default function AdminUsersIndex({
                             value={editData.username}
                             onChange={(e) => setEditData('username', e.target.value.toLowerCase().trim())}
                             error={editErrors.username}
-                            inputClassName="font-mono text-indigo-300"
+                            inputClassName="font-mono text-indigo-700 dark:text-indigo-300"
                             required
                         />
 
@@ -928,15 +928,15 @@ export default function AdminUsersIndex({
                     </>
                 }
             >
-                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-slate-200 space-y-2">
-                    <div className="text-sm font-semibold text-rose-300 flex items-center gap-2">
-                        <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
+                <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-slate-700 dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-slate-200 space-y-2">
+                    <div className="text-sm font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-2">
+                        <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
                         <span>Akses Login Pengguna Akan Dicabut</span>
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">
-                        Akun <strong className="text-white">{selectedUser?.full_name}</strong> (@{selectedUser?.username}) akan dihapus dari sistem dan tidak dapat lagi masuk ke aplikasi.
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                        Akun <strong className="text-slate-900 dark:text-white">{selectedUser?.full_name}</strong> (@{selectedUser?.username}) akan dihapus dari sistem dan tidak dapat lagi masuk ke aplikasi.
                     </p>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         Catatan transaksi dan rekonsiliasi shift yang pernah dikerjakan oleh pengguna ini tetap tersimpan aman di basis data laporan.
                     </p>
                 </div>

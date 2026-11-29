@@ -606,61 +606,62 @@ export default function CashierPos({
             {/* Locked 100vh Workstation Container (Zero Whole-Page Scroll) */}
             <div className="flex-1 h-full min-h-0 flex flex-col gap-2.5 overflow-hidden overflow-x-hidden select-none">
                 {/* =========================================================
-                    1. TOP STATUS RIBBON (COMPACT - HEIGHT 46px)
+                    1. TOP STATUS RIBBON (SPACIOUS & RESPONSIVE)
                    ========================================================= */}
-                <div className="shrink-0 h-12 px-3 sm:px-4 rounded-xl bg-[#0C0E16] border border-white/[0.08] shadow-sm flex items-center justify-between gap-3">
+                <div className="shrink-0 min-h-[52px] py-2 px-3.5 sm:px-4 rounded-xl bg-white dark:bg-[#0C0E16] border border-slate-200 dark:border-white/[0.08] shadow-xs dark:shadow-sm flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2">
                     {/* Left: Shift Info */}
                     {active_shift ? (
-                        <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                            <span className="text-xs sm:text-sm font-bold text-white tracking-tight truncate">
-                                {active_shift.shift_name}
-                            </span>
-                            <div className="hidden md:flex items-center gap-2 text-xs text-slate-300 font-mono">
-                                <span className="text-slate-600">|</span>
-                                <span>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+                            <div className="flex items-center gap-2 shrink-0">
+                                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
+                                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight whitespace-nowrap">
+                                    {active_shift.shift_name}
+                                </span>
+                            </div>
+                            <div className="hidden md:flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 font-mono whitespace-nowrap">
+                                <span className="whitespace-nowrap">
                                     Modal:{' '}
-                                    <strong className="text-white">
+                                    <strong className="text-slate-900 dark:text-white font-bold">
                                         {formatRupiah(active_shift.opening_cash)}
                                     </strong>
                                 </span>
-                                <span className="text-slate-600">•</span>
-                                <span>
+                                <span className="text-slate-300 dark:text-slate-600">•</span>
+                                <span className="whitespace-nowrap">
                                     Kas Masuk:{' '}
-                                    <strong className="text-emerald-400">
+                                    <strong className="text-emerald-600 dark:text-emerald-400 font-bold">
                                         +{formatRupiah(active_shift.total_cash_sales)}
                                     </strong>
                                 </span>
                             </div>
                         </div>
                     ) : (
-                        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-300">
-                            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                             <span>Shift Belum Dibuka</span>
                         </div>
                     )}
 
                     {/* Right: Unified Action Buttons Group */}
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0">
                         {/* 0. Hotkeys (F1) Guide */}
                         <button
                             type="button"
                             onClick={() => setIsShortcutsModalOpen(true)}
-                            className="h-8 px-2.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/[0.08] dark:text-slate-300 font-semibold text-xs transition-all flex items-center gap-1.5 shadow-xs"
+                            className="h-8 px-2.5 rounded-lg bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/[0.08] dark:text-slate-200 dark:hover:text-white font-semibold text-xs transition-all flex items-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer"
                             title="Panduan Pintasan Keyboard (F1)"
                         >
-                            <Keyboard className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
-                            <span className="hidden xl:inline">Hotkeys (F1)</span>
+                            <Keyboard className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                            <span className="hidden 2xl:inline">Hotkeys (F1)</span>
                         </button>
 
                         {/* 1. Riwayat Transaksi Button */}
                         <button
                             type="button"
                             onClick={() => setIsHistoryModalOpen(true)}
-                            className="h-8 px-3 rounded-lg bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/[0.08] dark:text-slate-200 dark:hover:text-white font-semibold text-xs transition-all flex items-center gap-2 shadow-xs dark:shadow-sm"
+                            className="h-8 px-2.5 sm:px-3 rounded-lg bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/[0.08] dark:text-slate-200 dark:hover:text-white font-semibold text-xs transition-all flex items-center gap-2 shadow-xs dark:shadow-sm whitespace-nowrap cursor-pointer"
                             title="Buka riwayat transaksi kasir dan tracking status pesanan (F7)"
                         >
-                            <History className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
+                            <History className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                             <span className="hidden sm:inline">Riwayat Transaksi</span>
                             <span className="sm:hidden">Riwayat</span>
                             {unprocessedTransactions.length > 0 ? (
@@ -668,7 +669,7 @@ export default function CashierPos({
                                     {unprocessedTransactions.length} Belum Selesai
                                 </span>
                             ) : (
-                                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/[0.06]">
+                                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-white/[0.06]">
                                     {recent_transactions.length}
                                 </span>
                             )}
@@ -678,10 +679,10 @@ export default function CashierPos({
                         <button
                             type="button"
                             onClick={() => setIsTableStatusModalOpen(true)}
-                            className="h-8 px-2.5 sm:px-3 rounded-lg bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/[0.08] dark:text-slate-200 dark:hover:text-white font-semibold text-xs transition-all flex items-center gap-1.5 shadow-xs dark:shadow-sm"
+                            className="h-8 px-2.5 sm:px-3 rounded-lg bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/[0.08] dark:text-slate-200 dark:hover:text-white font-semibold text-xs transition-all flex items-center gap-1.5 shadow-xs dark:shadow-sm whitespace-nowrap cursor-pointer"
                             title="Buka status denah meja dan kosongkan meja selesai makan"
                         >
-                            <Store className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
+                            <Store className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                             <span className="hidden sm:inline">Status Meja</span>
                             <span className="sm:hidden">Meja</span>
                             <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-slate-300">
@@ -850,7 +851,7 @@ export default function CashierPos({
                                                 type="button"
                                                 disabled={isOutOfStock}
                                                 onClick={() => addToCart(p)}
-                                                className={`p-3 rounded-xl text-left border flex flex-col justify-between min-h-[135px] relative overflow-hidden select-none transition-all group ${
+                                                className={`p-3 rounded-xl text-left border flex flex-col justify-between h-full relative overflow-hidden select-none transition-all group ${
                                                     isOutOfStock
                                                         ? 'bg-slate-100 dark:bg-[#0C0E16]/40 border-slate-200 dark:border-white/[0.04] opacity-50 cursor-not-allowed'
                                                         : inCartQty > 0
@@ -858,8 +859,8 @@ export default function CashierPos({
                                                         : 'bg-slate-50/70 hover:bg-white border-slate-200 hover:border-indigo-400 dark:bg-[#08090D] dark:hover:bg-[#121524] dark:border-white/[0.08] dark:hover:border-indigo-500/50 active:scale-[0.97] cursor-pointer shadow-xs dark:shadow-none'
                                                 }`}
                                             >
-                                                <div>
-                                                    <div className="flex items-center justify-between text-xs mb-1.5 gap-1.5 min-w-0">
+                                                <div className="w-full space-y-2">
+                                                    <div className="flex items-center justify-between text-xs gap-1.5 min-w-0">
                                                         <span className="font-mono text-slate-500 dark:text-slate-400 text-[10px] tracking-wider truncate min-w-0 flex-1">
                                                             {p.barcode || 'NO-BARCODE'}
                                                         </span>
@@ -883,25 +884,38 @@ export default function CashierPos({
                                                         </div>
                                                     </div>
 
-                                                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-indigo-600 dark:group-hover:text-white transition-colors">
+                                                    <div className="h-20 w-full rounded-lg overflow-hidden bg-slate-200/70 dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-center">
+                                                        {p.image_url ? (
+                                                            <img
+                                                                src={p.image_url}
+                                                                alt={p.product_name}
+                                                                className="w-full h-full object-cover"
+                                                                loading="lazy"
+                                                            />
+                                                        ) : (
+                                                            <UtensilsCrossed className="w-5 h-5 text-slate-400 dark:text-slate-600" />
+                                                        )}
+                                                    </div>
+
+                                                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug min-h-[2.35rem] sm:min-h-[2.5rem] group-hover:text-indigo-600 dark:group-hover:text-white transition-colors">
                                                         {p.product_name}
                                                     </h4>
                                                 </div>
 
-                                                <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between mt-2">
-                                                    <span className="font-mono font-bold text-xs sm:text-sm text-slate-900 dark:text-white tabular-nums">
+                                                <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-1.5 mt-2 w-full">
+                                                    <span className="font-mono font-bold text-xs sm:text-sm text-slate-900 dark:text-white tabular-nums whitespace-nowrap">
                                                         {formatRupiah(p.selling_price)}
                                                     </span>
                                                     {isOutOfStock ? (
-                                                        <span className="text-[10px] font-mono font-bold text-rose-500 dark:text-rose-400">
+                                                        <span className="text-[10px] font-mono font-bold text-rose-500 dark:text-rose-400 whitespace-nowrap shrink-0">
                                                             Habis
                                                         </span>
                                                     ) : isLowStock ? (
-                                                        <span className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-300 tabular-nums">
+                                                        <span className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-300 tabular-nums whitespace-nowrap shrink-0">
                                                             Sisa {p.stock_qty}
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                                                        <span className="text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
                                                             {p.stock_qty} unit
                                                         </span>
                                                     )}
@@ -1630,28 +1644,28 @@ export default function CashierPos({
             >
                 {active_shift && (
                     <form onSubmit={handleSubmitCloseShift} className="space-y-3.5">
-                        <div className="p-3.5 rounded-xl bg-[#08090D] border border-white/[0.08] text-xs font-mono space-y-1.5">
-                            <div className="flex justify-between text-slate-400">
+                        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#08090D] border border-slate-200 dark:border-white/[0.08] text-xs font-mono space-y-1.5">
+                            <div className="flex justify-between text-slate-600 dark:text-slate-400">
                                 <span>Modal Awal Kasir:</span>
-                                <span className="text-white font-medium">
+                                <span className="text-slate-900 dark:text-white font-semibold">
                                     {formatRupiah(active_shift.opening_cash)}
                                 </span>
                             </div>
-                            <div className="flex justify-between text-slate-400">
+                            <div className="flex justify-between text-slate-600 dark:text-slate-400">
                                 <span>Total Penjualan Tunai:</span>
-                                <span className="text-white font-medium">
+                                <span className="text-slate-900 dark:text-white font-semibold">
                                     +{formatRupiah(active_shift.total_cash_sales)}
                                 </span>
                             </div>
-                            <div className="flex justify-between text-slate-400">
+                            <div className="flex justify-between text-slate-600 dark:text-slate-400">
                                 <span>Total Penjualan QRIS:</span>
-                                <span className="text-indigo-300 font-medium">
+                                <span className="text-indigo-600 dark:text-indigo-300 font-semibold">
                                     +{formatRupiah(active_shift.total_qris_sales)}
                                 </span>
                             </div>
-                            <div className="flex justify-between text-slate-200 font-bold pt-1.5 border-t border-white/[0.08]">
+                            <div className="flex justify-between text-slate-900 dark:text-slate-200 font-bold pt-1.5 border-t border-slate-200 dark:border-white/[0.08]">
                                 <span>Target Fisik Tunai di Laci:</span>
-                                <span className="text-emerald-400 font-bold text-sm">
+                                <span className="text-emerald-700 dark:text-emerald-400 font-bold text-sm">
                                     {formatRupiah(expectedShiftCash)}
                                 </span>
                             </div>
@@ -1673,26 +1687,26 @@ export default function CashierPos({
 
                             {/* Status Selisih Kas Otomatis */}
                             {shiftDiff === 0 ? (
-                                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs flex items-center gap-2">
-                                    <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/25 dark:text-emerald-300 text-xs font-medium flex items-center gap-2">
+                                    <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                     <span>Kas Sesuai! Jumlah fisik sama persis dengan sistem (Selisih: Rp 0).</span>
                                 </div>
                             ) : shiftDiff < 0 ? (
-                                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs flex items-center gap-2">
-                                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 dark:bg-rose-500/10 dark:border-rose-500/25 dark:text-rose-300 text-xs font-medium flex items-center gap-2">
+                                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
                                     <span>
                                         Selisih Kurang:{' '}
-                                        <strong className="font-mono font-bold text-rose-200">
+                                        <strong className="font-mono font-bold text-rose-900 dark:text-rose-200">
                                             {formatRupiah(Math.abs(shiftDiff))}
                                         </strong>
                                     </span>
                                 </div>
                             ) : (
-                                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs flex items-center gap-2">
-                                    <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
+                                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-300 text-xs font-medium flex items-center gap-2">
+                                    <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
                                     <span>
                                         Selisih Lebih:{' '}
-                                        <strong className="font-mono font-bold text-amber-200">
+                                        <strong className="font-mono font-bold text-amber-900 dark:text-amber-200">
                                             +{formatRupiah(shiftDiff)}
                                         </strong>
                                     </span>
@@ -1763,8 +1777,8 @@ export default function CashierPos({
                 maxWidth="max-w-3xl"
                 footer={
                     <div className="flex items-center justify-between w-full">
-                        <div className="text-xs text-slate-400 font-mono">
-                            Total: <strong className="text-white font-bold">{recent_transactions.length}</strong> transaksi hari ini
+                        <div className="text-xs text-slate-600 dark:text-slate-400 font-mono">
+                            Total: <strong className="text-slate-900 dark:text-white font-bold">{recent_transactions.length}</strong> transaksi hari ini
                         </div>
                         <SpecularButton
                             variant="secondary"
@@ -1781,19 +1795,19 @@ export default function CashierPos({
                     {/* Controls: Search Bar & Refresh */}
                     <div className="flex items-center gap-2.5">
                         <div className="relative flex-1">
-                            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
                                 type="text"
                                 value={historySearchQuery}
                                 onChange={(e) => setHistorySearchQuery(e.target.value)}
                                 placeholder="Cari nomor token (#042), meja, nama pelanggan, atau invoice..."
-                                className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#08090D] border border-white/[0.08] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400/50"
+                                className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-[#08090D] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 dark:focus:border-indigo-400/50"
                             />
                             {historySearchQuery && (
                                 <button
                                     type="button"
                                     onClick={() => setHistorySearchQuery('')}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white"
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-white cursor-pointer"
                                 >
                                     <X className="w-3.5 h-3.5" />
                                 </button>
@@ -1808,7 +1822,7 @@ export default function CashierPos({
                                     preserveScroll: true,
                                 })
                             }
-                            className="h-9 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
+                            className="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 hover:text-slate-900 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:border-white/[0.08] dark:text-slate-300 dark:hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
                             title="Segarkan data transaksi"
                         >
                             <RefreshCw className="w-3.5 h-3.5" />
@@ -1836,18 +1850,22 @@ export default function CashierPos({
                                     key={tab.id}
                                     type="button"
                                     onClick={() => setHistoryFilter(tab.id)}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer border ${
                                         isActive
-                                            ? 'bg-white/[0.1] text-white border border-white/[0.16] shadow-sm'
-                                            : 'bg-white/[0.02] text-slate-400 hover:text-white border border-transparent hover:border-white/[0.06]'
+                                            ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs'
+                                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:text-slate-300 dark:hover:text-white dark:border-white/[0.08]'
                                     }`}
                                 >
                                     <span>{tab.label}</span>
                                     <span
                                         className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${
-                                            tab.highlight && tab.count > 0
-                                                ? 'bg-amber-500/20 text-amber-300 font-bold'
-                                                : 'bg-white/[0.06] text-slate-400'
+                                            isActive
+                                                ? tab.highlight && tab.count > 0
+                                                    ? 'bg-amber-400 text-slate-950 font-bold'
+                                                    : 'bg-white/20 text-white font-bold'
+                                                : tab.highlight && tab.count > 0
+                                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 font-bold'
+                                                : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.06] dark:text-slate-400'
                                         }`}
                                     >
                                         {tab.count}
@@ -1860,8 +1878,8 @@ export default function CashierPos({
                     {/* Transaction Cards List */}
                     <div className="space-y-2.5 max-h-[440px] overflow-y-auto pr-1">
                         {filteredTransactions.length === 0 ? (
-                            <div className="py-12 text-center text-slate-400 space-y-2">
-                                <Receipt className="w-8 h-8 mx-auto text-slate-600" />
+                            <div className="py-12 text-center text-slate-500 dark:text-slate-400 space-y-2">
+                                <Receipt className="w-8 h-8 mx-auto text-slate-400 dark:text-slate-600" />
                                 <p className="text-xs">Tidak ada data transaksi yang sesuai filter.</p>
                             </div>
                         ) : (
@@ -1875,31 +1893,31 @@ export default function CashierPos({
                                         key={tx.id}
                                         className={`p-3.5 rounded-xl border transition-all ${
                                             isReady
-                                                ? 'bg-[#09121E] border-emerald-500/40 shadow-sm'
+                                                ? 'bg-emerald-50/70 border-emerald-200 dark:bg-[#09121E] dark:border-emerald-500/40 shadow-xs'
                                                 : isProcessing
-                                                ? 'bg-[#0E0F17] border-amber-500/30'
-                                                : 'bg-[#08090D] border-white/[0.06]'
+                                                ? 'bg-amber-50/60 border-amber-200 dark:bg-[#0E0F17] dark:border-amber-500/30 shadow-xs'
+                                                : 'bg-slate-50 border-slate-200 dark:bg-[#08090D] dark:border-white/[0.08]'
                                         }`}
                                     >
                                         {/* Card Header */}
-                                        <div className="flex items-start justify-between gap-3 flex-wrap border-b border-white/[0.06] pb-2">
+                                        <div className="flex items-start justify-between gap-3 flex-wrap border-b border-slate-200 dark:border-white/[0.06] pb-2">
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <span className="text-base font-bold font-mono text-white">
+                                                <span className="text-base font-bold font-mono text-slate-900 dark:text-white">
                                                     #{tx.token_number}
                                                 </span>
-                                                <span className="text-xs font-mono text-slate-400">
+                                                <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                                                     {new Date(tx.created_at).toLocaleTimeString('id-ID', {
                                                         hour: '2-digit',
                                                         minute: '2-digit',
                                                     })}{' '}
                                                     WIB
                                                 </span>
-                                                <span className="text-slate-600">•</span>
-                                                <span className="text-xs font-semibold text-indigo-300">
+                                                <span className="text-slate-300 dark:text-slate-600">•</span>
+                                                <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
                                                     {tx.table ? formatTableName(tx.table.table_number) : (tx.customer_name?.includes('Bungkus') ? 'Takeaway' : 'Kasir (Pick-up)')}
                                                 </span>
                                                 {tx.customer_name && tx.customer_name !== 'Pelanggan Walk-in' && (
-                                                    <span className="text-xs text-slate-400">
+                                                    <span className="text-xs text-slate-600 dark:text-slate-400">
                                                         ({tx.customer_name})
                                                     </span>
                                                 )}
@@ -1908,26 +1926,26 @@ export default function CashierPos({
                                             {/* Status Badge */}
                                             <div>
                                                 {tx.order_status === 'pending' && (
-                                                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center gap-1.5 animate-pulse">
-                                                        <QrCode className="w-3.5 h-3.5 text-indigo-400" />
+                                                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-100 border border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-300 flex items-center gap-1.5 animate-pulse">
+                                                        <QrCode className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                                                         <span>Menunggu Bayar Kasir</span>
                                                     </span>
                                                 )}
                                                 {isProcessing && (
-                                                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center gap-1.5">
-                                                        <Clock className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                                                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 border border-amber-200 text-amber-800 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300 flex items-center gap-1.5">
+                                                        <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 animate-pulse" />
                                                         <span>Sedang Dimasak Dapur</span>
                                                     </span>
                                                 )}
                                                 {isReady && (
-                                                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 flex items-center gap-1.5 animate-pulse">
-                                                        <Bell className="w-3.5 h-3.5 text-emerald-400" />
+                                                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 border border-emerald-200 text-emerald-800 dark:bg-emerald-500/20 dark:border-emerald-500/40 dark:text-emerald-300 flex items-center gap-1.5 animate-pulse">
+                                                        <Bell className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                                         <span>Siap Diserahkan</span>
                                                     </span>
                                                 )}
                                                 {isServed && (
-                                                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/[0.04] border border-white/[0.08] text-slate-300 flex items-center gap-1.5">
-                                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                                                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200/70 border border-slate-300 text-slate-700 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-slate-300 flex items-center gap-1.5">
+                                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                                         <span>
                                                             {(tx.items || []).some((i) => i.product?.requires_kitchen)
                                                                 ? 'Pesanan Selesai'
@@ -1941,36 +1959,36 @@ export default function CashierPos({
                                         {/* Card Items */}
                                         <div className="py-2 space-y-1 text-xs">
                                             {(tx.items || []).map((item) => (
-                                                <div key={item.id} className="flex items-center justify-between text-slate-300 font-mono">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-bold text-white">{item.quantity}x</span>
-                                                        <span className="text-slate-200">{item.product?.product_name || 'Menu'}</span>
-                                                        <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
+                                                <div key={item.id} className="flex items-center justify-between text-slate-700 dark:text-slate-300 font-mono">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <span className="font-bold text-slate-900 dark:text-white">{item.quantity}x</span>
+                                                        <span className="text-slate-800 dark:text-slate-200 font-sans font-medium">{item.product?.product_name || 'Menu'}</span>
+                                                        <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono border ${
                                                             item.product?.requires_kitchen
-                                                                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/20'
-                                                                : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/20'
+                                                                ? 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/20'
+                                                                : 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/20'
                                                         }`}>
                                                             {item.product?.requires_kitchen ? 'Dapur' : 'Instan'}
                                                         </span>
                                                         {item.notes && (
-                                                            <span className="text-[11px] text-amber-400/90 italic">
+                                                            <span className="text-[11px] text-amber-700 dark:text-amber-400/90 italic">
                                                                 ("{item.notes}")
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <span className="text-slate-400">{formatRupiah(item.subtotal)}</span>
+                                                    <span className="text-slate-700 dark:text-slate-400 shrink-0">{formatRupiah(item.subtotal)}</span>
                                                 </div>
                                             ))}
                                         </div>
 
                                         {/* Card Footer */}
-                                        <div className="flex items-center justify-between border-t border-white/[0.06] pt-2 text-xs flex-wrap gap-2">
+                                        <div className="flex items-center justify-between border-t border-slate-200 dark:border-white/[0.06] pt-2 text-xs flex-wrap gap-2">
                                             <div className="flex items-center gap-3 font-mono">
-                                                <span className="text-slate-400">Total:</span>
-                                                <span className="text-sm font-bold text-white">
+                                                <span className="text-slate-500 dark:text-slate-400">Total:</span>
+                                                <span className="text-sm font-bold text-slate-900 dark:text-white">
                                                     {formatRupiah(tx.total_amount)}
                                                 </span>
-                                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-white/[0.04] border border-white/[0.08] text-slate-300">
+                                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-200/80 border border-slate-300 text-slate-700 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-slate-300">
                                                     {tx.payment_method}
                                                 </span>
                                             </div>
@@ -1983,9 +2001,9 @@ export default function CashierPos({
                                                         setSelectedOrderForReprint(tx);
                                                         setIsReprintModalOpen(true);
                                                     }}
-                                                    className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.08] font-semibold text-xs flex items-center gap-1.5 transition-colors"
+                                                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:text-slate-300 dark:hover:text-white dark:border-white/[0.08] font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                                                 >
-                                                    <Printer className="w-3.5 h-3.5 text-slate-400" />
+                                                    <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                                                     <span>Struk</span>
                                                 </button>
 

@@ -1196,8 +1196,6 @@ export default function Welcome({ sample_table_token = null, sample_table_number
                         <div className="flex items-center gap-2.5">
                             <Store className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                             <span className="text-slate-800 dark:text-slate-200 font-bold uppercase tracking-wider">Kasir App Ecosystem</span>
-                            <span>•</span>
-                            <span>Laravel 11 + Inertia React + Tailwind</span>
                         </div>
 
                         <div className="flex items-center gap-6">

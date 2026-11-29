@@ -9,7 +9,7 @@ import ToastContainer from '@/Components/Notification/ToastContainer';
 export default function GuestAcrylicLayout({ children, title = null, centered = true, fullScreen = false }) {
     if (fullScreen) {
         return (
-            <div className="relative min-h-screen bg-[#07080D] text-slate-100 flex flex-col font-sans selection:bg-indigo-500/20 selection:text-indigo-200 antialiased overflow-x-hidden">
+            <div className="relative min-h-screen bg-slate-50 dark:bg-[#07080D] text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-indigo-600/20 selection:text-indigo-950 dark:selection:bg-indigo-500/30 dark:selection:text-indigo-100 antialiased overflow-x-hidden">
                 <ToastContainer />
                 {children}
             </div>
@@ -17,7 +17,7 @@ export default function GuestAcrylicLayout({ children, title = null, centered = 
     }
 
     return (
-        <div className="relative min-h-screen bg-[#06070A] text-slate-100 flex flex-col font-sans selection:bg-indigo-500/20 selection:text-indigo-200 antialiased overflow-x-hidden">
+        <div className="relative min-h-screen bg-slate-50 dark:bg-[#06070A] text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-indigo-600/20 selection:text-indigo-950 dark:selection:bg-indigo-500/30 dark:selection:text-indigo-100 antialiased overflow-x-hidden">
             <ToastContainer />
             {/* Ambient Radial Spotlight */}
             <div

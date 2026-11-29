@@ -67,7 +67,9 @@ export default function TablesIndex({ tables = [] }) {
         const generateAllQr = async () => {
             const map = {};
             for (const table of tables) {
-                const customerUrl = `${window.location.origin}/table/${table.qr_code_token}`;
+                const customerUrl = table.static_qr_code
+                    ? `${window.location.origin}/scan/${table.static_qr_code}`
+                    : `${window.location.origin}/table/${table.qr_code_token}`;
                 try {
                     const dataUrl = await QRCode.toDataURL(customerUrl, {
                         width: 400,
@@ -138,7 +140,9 @@ export default function TablesIndex({ tables = [] }) {
 
     // Copy URL helper with visual feedback
     const handleCopyUrl = (table) => {
-        const url = `${window.location.origin}/table/${table.qr_code_token}`;
+        const url = table.static_qr_code
+            ? `${window.location.origin}/scan/${table.static_qr_code}`
+            : `${window.location.origin}/table/${table.qr_code_token}`;
         navigator.clipboard.writeText(url);
         setCopiedToken(table.id);
         setTimeout(() => setCopiedToken(null), 2500);
@@ -335,10 +339,10 @@ export default function TablesIndex({ tables = [] }) {
                                     key={tab.id}
                                     type="button"
                                     onClick={() => setStatusFilter(tab.id)}
-                                    className={`min-h-[42px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all active:scale-95 ${
+                                    className={`min-h-[42px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 cursor-pointer border ${
                                         statusFilter === tab.id
-                                            ? 'bg-gradient-to-r from-[#4338CA] to-[#3730A3] text-white border border-indigo-400/30 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)]'
-                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                                            ? 'bg-gradient-to-r from-[#4338CA] to-[#3730A3] text-white border-indigo-400/30 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)]'
+                                            : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/[0.04]'
                                     }`}
                                 >
                                     {tab.label}
@@ -425,7 +429,9 @@ export default function TablesIndex({ tables = [] }) {
                         {filteredTables.map((table) => {
                             const isOccupied = table.status === 'occupied';
                             const qrUrl = qrImages[table.id];
-                            const customerWebUrl = `/table/${table.qr_code_token}`;
+                            const customerWebUrl = table.static_qr_code
+                                ? `/scan/${table.static_qr_code}`
+                                : `/table/${table.qr_code_token}`;
 
                             return (
                                 <div
@@ -616,7 +622,9 @@ export default function TablesIndex({ tables = [] }) {
                                     {filteredTables.map((table) => {
                                         const isOccupied = table.status === 'occupied';
                                         const qrUrl = qrImages[table.id];
-                                        const customerWebUrl = `/table/${table.qr_code_token}`;
+                                        const customerWebUrl = table.static_qr_code
+                                            ? `/scan/${table.static_qr_code}`
+                                            : `/table/${table.qr_code_token}`;
 
                                         return (
                                             <tr key={table.id} className="hover:bg-slate-50/80 dark:hover:bg-white/[0.025] transition-colors group">
@@ -929,7 +937,7 @@ export default function TablesIndex({ tables = [] }) {
                         </div>
 
                         <div className="mt-3 text-[10px] text-slate-400 font-mono">
-                            Token: {printModalTable.qr_code_token.substring(0, 16)}...
+                            QR Tetap: {printModalTable.static_qr_code || printModalTable.qr_code_token.substring(0, 16) + '...'}
                         </div>
                     </div>
 
@@ -989,15 +997,15 @@ export default function TablesIndex({ tables = [] }) {
                     </>
                 }
             >
-                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 space-y-2">
-                    <div className="text-sm font-semibold text-amber-300 flex items-center gap-2">
-                        <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-200 space-y-2">
+                    <div className="text-sm font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                        <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                         <span>Token QR Lama Akan Dinonaktifkan</span>
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                         Jika token QR diperbarui, kode QR fisik yang saat ini tertempel di atas meja tidak akan dapat digunakan lagi oleh pelanggan.
                     </p>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         Anda wajib mencetak ulang kartu tenda meja yang baru setelah melakukan pembaruan ini.
                     </p>
                 </div>
@@ -1032,15 +1040,15 @@ export default function TablesIndex({ tables = [] }) {
                     </>
                 }
             >
-                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-slate-200 space-y-2">
-                    <div className="text-sm font-semibold text-rose-300 flex items-center gap-2">
-                        <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+                <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-slate-700 dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-slate-200 space-y-2">
+                    <div className="text-sm font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-2">
+                        <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
                         <span>Meja Akan Dihapus dari Tata Letak</span>
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                         Meja ini tidak akan lagi muncul pada daftar pilihan meja kasir POS maupun menu pemesanan mandiri QR pelanggan.
                     </p>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         Riwayat pesanan dan transaksi masa lalu yang pernah terhubung dengan meja ini tetap tersimpan aman di database laporan keuangan.
                     </p>
                 </div>

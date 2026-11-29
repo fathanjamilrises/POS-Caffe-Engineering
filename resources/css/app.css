@@ -99,6 +99,17 @@ html.light body,
     color: #0F172A !important;
 }
 
+html.light ::selection,
+:root[data-theme="light"] ::selection {
+    background-color: rgba(79, 70, 229, 0.2) !important;
+    color: #1E1B4B !important;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+    outline: none;
+}
+
 html.light header,
 :root[data-theme="light"] header {
     background-color: rgba(255, 255, 255, 0.95) !important;
