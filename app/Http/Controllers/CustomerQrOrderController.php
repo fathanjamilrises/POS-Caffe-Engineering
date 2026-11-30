@@ -7,9 +7,11 @@ use App\Models\DiningTable;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SystemSetting;
+use App\Models\WaiterCall;
 use App\Services\PosOrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -148,7 +150,24 @@ class CustomerQrOrderController extends Controller
     {
         $table = DiningTable::where('qr_code_token', $token)->firstOrFail();
 
-        $reason = $request->input('reason') ?: $request->input('assistance_type') ?: 'Bantuan Pelayan';
+        $assistanceType = (string) ($request->input('assistance_type') ?: 'waiter');
+        $labels = [
+            'waiter' => 'Bantuan Pelayan ke Meja',
+            'cutlery' => 'Minta Alat Makan / Sendok',
+            'bill' => 'Minta Nota / Bayar di Meja',
+            'cleaning' => 'Minta Bersihkan Meja',
+        ];
+
+        $reason = (string) ($request->input('reason') ?: ($labels[$assistanceType] ?? 'Bantuan Pelayan ke Meja'));
+
+        DB::transaction(function () use ($table, $assistanceType, $reason): void {
+            WaiterCall::create([
+                'dining_table_id' => $table->id,
+                'assistance_type' => $assistanceType,
+                'reason' => $reason,
+                'status' => 'pending',
+            ]);
+        });
 
         return redirect()->back()->with('success', "Pelayan telah diberitahu untuk segera menuju {$table->table_number} ({$reason}).");
     }

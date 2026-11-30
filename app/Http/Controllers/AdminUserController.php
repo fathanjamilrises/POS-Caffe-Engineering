@@ -76,6 +76,7 @@ class AdminUserController extends Controller
             'role' => ['required', 'string', Rule::in(['admin', 'kasir', 'dapur'])],
             'password' => ['required', 'string', 'min:6'],
             'is_active' => ['required', 'boolean'],
+            'default_opening_cash' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         DB::transaction(function () use ($validated): void {
@@ -85,6 +86,9 @@ class AdminUserController extends Controller
                 'role' => $validated['role'],
                 'password_hash' => Hash::make($validated['password']),
                 'is_active' => $validated['is_active'],
+                'default_opening_cash' => $validated['role'] === 'kasir'
+                    ? (float) ($validated['default_opening_cash'] ?? 200000)
+                    : 0,
             ]);
         });
 
@@ -102,6 +106,7 @@ class AdminUserController extends Controller
             'role' => ['required', 'string', Rule::in(['admin', 'kasir', 'dapur'])],
             'password' => ['nullable', 'string', 'min:6'],
             'is_active' => ['required', 'boolean'],
+            'default_opening_cash' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         // Prevent self-lockout if updating currently authenticated user
@@ -116,6 +121,9 @@ class AdminUserController extends Controller
                 'username' => strtolower($validated['username']),
                 'role' => $validated['role'],
                 'is_active' => $validated['is_active'],
+                'default_opening_cash' => $validated['role'] === 'kasir'
+                    ? (float) ($validated['default_opening_cash'] ?? $user->default_opening_cash ?? 200000)
+                    : 0,
             ];
 
             if (! empty($validated['password'])) {
@@ -160,4 +168,3 @@ class AdminUserController extends Controller
         return redirect()->back()->with('success', "Status akun '{$user->full_name}' berhasil {$statusLabel}.");
     }
 }
-

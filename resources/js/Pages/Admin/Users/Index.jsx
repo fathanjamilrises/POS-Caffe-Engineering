@@ -69,6 +69,7 @@ export default function AdminUsersIndex({
         role: 'kasir',
         password: '',
         is_active: true,
+        default_opening_cash: 200000,
     });
 
     // Form: Edit User
@@ -85,6 +86,7 @@ export default function AdminUsersIndex({
         role: 'kasir',
         password: '',
         is_active: true,
+        default_opening_cash: 200000,
     });
 
     // Trigger Server-side Filtering
@@ -122,6 +124,7 @@ export default function AdminUsersIndex({
             role: 'kasir',
             password: '',
             is_active: true,
+            default_opening_cash: 200000,
         });
         setIsCreateModalOpen(true);
     };
@@ -135,6 +138,9 @@ export default function AdminUsersIndex({
             role: user.role,
             password: '',
             is_active: Boolean(user.is_active),
+            default_opening_cash: user.default_opening_cash !== null && user.default_opening_cash !== undefined
+                ? Number(user.default_opening_cash)
+                : 200000,
         });
         setIsEditModalOpen(true);
     };
@@ -605,7 +611,12 @@ export default function AdminUsersIndex({
 
                                                 {/* Shift Activity */}
                                                 <td className="py-4 px-4 text-center font-mono tabular-nums text-slate-800 dark:text-slate-300 text-sm font-semibold whitespace-nowrap">
-                                                    {u.cashier_shifts_count || 0} sesi
+                                                    <div>{u.cashier_shifts_count || 0} sesi</div>
+                                                    {u.role === 'kasir' && (
+                                                        <div className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
+                                                            Modal: Rp {(Number(u.default_opening_cash) || 0).toLocaleString('id-ID')}
+                                                        </div>
+                                                    )}
                                                 </td>
 
                                                 {/* Date created */}
@@ -780,6 +791,38 @@ export default function AdminUsersIndex({
                         )}
                     </div>
 
+                    {createData.role === 'kasir' && (
+                        <div className="space-y-1.5">
+                            <AcrylicInput
+                                label="Uang Modal Kasir (Rp) *"
+                                type="number"
+                                min="0"
+                                step="1000"
+                                value={createData.default_opening_cash}
+                                onChange={(e) => setCreateData('default_opening_cash', e.target.value)}
+                                error={createErrors.default_opening_cash}
+                                inputClassName="font-mono font-bold"
+                                required
+                            />
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                                {[100000, 200000, 300000, 500000].map((nominal) => (
+                                    <button
+                                        key={nominal}
+                                        type="button"
+                                        onClick={() => setCreateData('default_opening_cash', nominal)}
+                                        className={`px-2 py-1 text-[11px] font-mono font-semibold rounded-lg border transition-colors ${
+                                            Number(createData.default_opening_cash) === nominal
+                                                ? 'bg-indigo-50 border-[#4338CA] text-[#4338CA] dark:bg-indigo-600/30 dark:border-indigo-500/50 dark:text-indigo-200'
+                                                : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 dark:bg-[#08090D] dark:border-white/[0.08] dark:text-slate-300 dark:hover:text-white'
+                                        }`}
+                                    >
+                                        Rp {nominal.toLocaleString('id-ID')}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
                     <AcrylicInput
                         label="Kata Sandi Login (Minimal 6 Karakter) *"
                         type="password"
@@ -873,6 +916,38 @@ export default function AdminUsersIndex({
                                 </p>
                             )}
                         </div>
+
+                        {editData.role === 'kasir' && (
+                            <div className="space-y-1.5">
+                                <AcrylicInput
+                                    label="Uang Modal Kasir (Rp) *"
+                                    type="number"
+                                    min="0"
+                                    step="1000"
+                                    value={editData.default_opening_cash}
+                                    onChange={(e) => setEditData('default_opening_cash', e.target.value)}
+                                    error={editErrors.default_opening_cash}
+                                    inputClassName="font-mono font-bold"
+                                    required
+                                />
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                    {[100000, 200000, 300000, 500000].map((nominal) => (
+                                        <button
+                                            key={nominal}
+                                            type="button"
+                                            onClick={() => setEditData('default_opening_cash', nominal)}
+                                            className={`px-2 py-1 text-[11px] font-mono font-semibold rounded-lg border transition-colors ${
+                                                Number(editData.default_opening_cash) === nominal
+                                                    ? 'bg-indigo-50 border-[#4338CA] text-[#4338CA] dark:bg-indigo-600/30 dark:border-indigo-500/50 dark:text-indigo-200'
+                                                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 dark:bg-[#08090D] dark:border-white/[0.08] dark:text-slate-300 dark:hover:text-white'
+                                            }`}
+                                        >
+                                            Rp {nominal.toLocaleString('id-ID')}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
                         <AcrylicInput
                             label="Kata Sandi Baru (Kosongkan jika tidak ingin mengubah)"

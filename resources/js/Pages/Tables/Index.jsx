@@ -53,7 +53,6 @@ export default function TablesIndex({ tables = [] }) {
     // Modal states
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [printModalTable, setPrintModalTable] = useState(null);
-    const [regenerateModalTable, setRegenerateModalTable] = useState(null);
     const [deleteModalTable, setDeleteModalTable] = useState(null);
 
     // Form for adding table
@@ -113,19 +112,6 @@ export default function TablesIndex({ tables = [] }) {
             `/tables/${table.id}/status`,
             { status: newStatus },
             { preserveScroll: true }
-        );
-    };
-
-    // Handle regenerate QR token via modal confirmation
-    const handleConfirmRegenerateQr = () => {
-        if (!regenerateModalTable) return;
-        router.post(
-            `/tables/${regenerateModalTable.id}/regenerate-qr`,
-            {},
-            {
-                preserveScroll: true,
-                onSuccess: () => setRegenerateModalTable(null),
-            }
         );
     };
 
@@ -563,17 +549,7 @@ export default function TablesIndex({ tables = [] }) {
                                             <span>Cetak Kartu Tenda QR</span>
                                         </button>
 
-                                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
-                                            <button
-                                                type="button"
-                                                onClick={() => setRegenerateModalTable(table)}
-                                                className="min-h-[36px] px-2.5 rounded-lg hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 flex items-center gap-1.5 transition-colors"
-                                                title="Perbarui token QR baru"
-                                            >
-                                                <RefreshCw className="w-3.5 h-3.5" />
-                                                <span>Reset QR</span>
-                                            </button>
-
+                                        <div className="flex items-center justify-end text-xs text-slate-500 dark:text-slate-400 pt-1">
                                             <button
                                                 type="button"
                                                 onClick={() => setDeleteModalTable(table)}
@@ -737,14 +713,6 @@ export default function TablesIndex({ tables = [] }) {
                                                         >
                                                             <Printer className="w-3.5 h-3.5" />
                                                             <span>Cetak</span>
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setRegenerateModalTable(table)}
-                                                            className="h-9 w-9 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-700 border border-slate-200 hover:border-amber-300 dark:bg-white/[0.02] dark:hover:bg-amber-500/10 dark:text-slate-400 dark:hover:text-amber-300 dark:border-white/[0.06] dark:hover:border-amber-500/30 flex items-center justify-center transition-colors active:scale-95"
-                                                            title="Reset token QR"
-                                                        >
-                                                            <RefreshCw className="w-3.5 h-3.5" />
                                                         </button>
                                                         <button
                                                             type="button"
@@ -969,50 +937,7 @@ export default function TablesIndex({ tables = [] }) {
             )}
 
             {/* =========================================================
-                MODAL 3: KONFIRMASI RESET TOKEN QR
-               ========================================================= */}
-            <AcrylicModal
-                isOpen={Boolean(regenerateModalTable)}
-                onClose={() => setRegenerateModalTable(null)}
-                title="Perbarui Token QR Meja Ini?"
-                subtitle={regenerateModalTable ? `Meja: ${regenerateModalTable.table_number}` : ''}
-                maxWidth="max-w-md"
-                footer={
-                    <>
-                        <SpecularButton
-                            variant="secondary"
-                            size="md"
-                            onClick={() => setRegenerateModalTable(null)}
-                        >
-                            Batal
-                        </SpecularButton>
-                        <SpecularButton
-                            variant="primary"
-                            size="md"
-                            icon={RefreshCw}
-                            onClick={handleConfirmRegenerateQr}
-                        >
-                            Ya, Perbarui Token QR
-                        </SpecularButton>
-                    </>
-                }
-            >
-                <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-200 space-y-2">
-                    <div className="text-sm font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-2">
-                        <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-                        <span>Token QR Lama Akan Dinonaktifkan</span>
-                    </div>
-                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                        Jika token QR diperbarui, kode QR fisik yang saat ini tertempel di atas meja tidak akan dapat digunakan lagi oleh pelanggan.
-                    </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Anda wajib mencetak ulang kartu tenda meja yang baru setelah melakukan pembaruan ini.
-                    </p>
-                </div>
-            </AcrylicModal>
-
-            {/* =========================================================
-                MODAL 4: KONFIRMASI HAPUS MEJA
+                MODAL 3: KONFIRMASI HAPUS MEJA
                ========================================================= */}
             <AcrylicModal
                 isOpen={Boolean(deleteModalTable)}

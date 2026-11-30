@@ -68,12 +68,14 @@ function formatTableName(tableName) {
  */
 export default function CashierPos({
     active_shift,
+    default_opening_cash = 200000,
     products = [],
     categories = [],
     dining_tables = [],
     fulfillment_orders = [],
     pending_qr_orders = [],
     recent_transactions = [],
+    waiter_calls = [],
 }) {
     // Category & Search filter
     const [selectedCategory, setSelectedCategory] = useState('all');
@@ -106,12 +108,39 @@ export default function CashierPos({
     const [historyFilter, setHistoryFilter] = useState('all'); // 'all' | 'unprocessed' | 'processing' | 'ready' | 'served'
     const [historySearchQuery, setHistorySearchQuery] = useState('');
     const [expandedNotesId, setExpandedNotesId] = useState(null);
+    const [isWaiterCallModalOpen, setIsWaiterCallModalOpen] = useState(false);
+    const prevWaiterCallsCountRef = useRef(waiter_calls.length);
 
-    // Auto-polling interval (every 6s) to sync kitchen readiness, pending QR orders, dining tables & transactions
+    useEffect(() => {
+        if (waiter_calls.length > prevWaiterCallsCountRef.current) {
+            playSuccessChime();
+            const latest = waiter_calls[0];
+            const tableName = latest?.dining_table?.table_number || 'Meja';
+            toast.info(`Panggilan baru dari ${tableName}: ${latest?.reason || 'Bantuan Pelayan'}`);
+        }
+        prevWaiterCallsCountRef.current = waiter_calls.length;
+    }, [waiter_calls]);
+
+    const handleAcknowledgeWaiterCall = (callId) => {
+        router.post(
+            `/pos/waiter-calls/${callId}/acknowledge`,
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    if (waiter_calls.length <= 1) {
+                        setIsWaiterCallModalOpen(false);
+                    }
+                },
+            }
+        );
+    };
+
+    // Auto-polling interval (every 6s) to sync kitchen readiness, pending QR orders, dining tables, waiter calls & transactions
     useEffect(() => {
         const poll = setInterval(() => {
             router.reload({
-                only: ['fulfillment_orders', 'pending_qr_orders', 'recent_transactions', 'active_shift', 'dining_tables'],
+                only: ['fulfillment_orders', 'pending_qr_orders', 'recent_transactions', 'active_shift', 'dining_tables', 'waiter_calls'],
                 preserveScroll: true,
                 preserveState: true,
             });
@@ -197,7 +226,7 @@ export default function CashierPos({
         reset: resetOpenShift,
     } = useForm({
         shift_name: 'Shift Pagi',
-        opening_cash: 200000,
+        opening_cash: Number(default_opening_cash) || 0,
         notes: '',
     });
 
@@ -702,6 +731,19 @@ export default function CashierPos({
                             >
                                 <QrCode className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                                 <span>{pending_qr_orders.length} Pesanan Meja</span>
+                            </button>
+                        )}
+
+                        {/* 2b. Customer Waiter Calls Badge */}
+                        {waiter_calls.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={() => setIsWaiterCallModalOpen(true)}
+                                className="h-8 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 dark:border-amber-500/40 dark:text-amber-300 active:scale-95 font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs animate-pulse cursor-pointer"
+                                title="Pelanggan memanggil pelayan / bantuan meja"
+                            >
+                                <Bell className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                                <span>{waiter_calls.length} Panggilan Meja</span>
                             </button>
                         )}
 
@@ -1280,6 +1322,20 @@ export default function CashierPos({
                                     <span className="text-[11px] text-slate-400 block truncate">
                                         {ord.customer_name || 'Pelanggan Walk-in'}
                                     </span>
+                                    {ord.items && ord.items.length > 0 && (
+                                        <div className="pt-1.5 space-y-1">
+                                            {ord.items.map((item) => (
+                                                <div key={item.id} className="text-[11px] text-slate-300">
+                                                    <span>{item.quantity}x {item.product?.product_name || 'Menu'}</span>
+                                                    {item.notes && (
+                                                        <span className="ml-1.5 text-amber-300 italic font-medium">
+                                                            (Catatan: "{item.notes}")
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
 
                                 <button
@@ -1294,6 +1350,68 @@ export default function CashierPos({
                                 >
                                     <Check className="w-4 h-4 stroke-[3]" />
                                     <span>Serahkan</span>
+                                </button>
+                            </div>
+                        ))
+                    )}
+                </div>
+            </AcrylicModal>
+
+            {/* =========================================================
+                MODAL 1B: PANGGILAN PELAYAN / BANTUAN MEJA
+               ========================================================= */}
+            <AcrylicModal
+                isOpen={isWaiterCallModalOpen}
+                onClose={() => setIsWaiterCallModalOpen(false)}
+                title="Panggilan Pelayan / Bantuan Meja"
+                subtitle={`${waiter_calls.length} permintaan bantuan meja menunggu ditangani`}
+                maxWidth="max-w-lg"
+                footer={
+                    <SpecularButton
+                        variant="secondary"
+                        size="md"
+                        onClick={() => setIsWaiterCallModalOpen(false)}
+                    >
+                        Tutup
+                    </SpecularButton>
+                }
+            >
+                <div className="space-y-2.5 max-h-[400px] overflow-y-auto pr-1">
+                    {waiter_calls.length === 0 ? (
+                        <div className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
+                            Tidak ada panggilan meja aktif saat ini.
+                        </div>
+                    ) : (
+                        waiter_calls.map((call) => (
+                            <div
+                                key={call.id}
+                                className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 dark:bg-[#08090D] dark:border-amber-500/30 flex items-center justify-between gap-3"
+                            >
+                                <div className="space-y-0.5 min-w-0">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-sm font-bold font-mono text-amber-800 dark:text-amber-300">
+                                            {call.dining_table?.table_number || 'Meja'}
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+                                            Menunggu
+                                        </span>
+                                    </div>
+                                    <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                                        {call.reason}
+                                    </div>
+                                    <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                        {call.created_at
+                                            ? new Date(call.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                                            : ''}
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => handleAcknowledgeWaiterCall(call.id)}
+                                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#4338CA] hover:bg-[#3730A3] text-white font-bold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
+                                >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Tangani</span>
                                 </button>
                             </div>
                         ))
@@ -1571,34 +1689,21 @@ export default function CashierPos({
                     </div>
 
                     <div className="space-y-1.5">
-                        <AcrylicInput
-                            label="Modal Awal Kasir (Opening Cash Rp)"
-                            type="number"
-                            min="0"
-                            value={openShiftData.opening_cash}
-                            onChange={(e) =>
-                                setOpenShiftData('opening_cash', parseFloat(e.target.value) || 0)
-                            }
-                            error={openShiftErrors.opening_cash}
-                            inputClassName="font-mono text-base font-bold"
-                            required
-                        />
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-xs text-slate-400 mr-1">Pecahan:</span>
-                            {[100000, 200000, 300000, 500000].map((nominal) => (
-                                <button
-                                    key={nominal}
-                                    type="button"
-                                    onClick={() => setOpenShiftData('opening_cash', nominal)}
-                                    className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-lg border transition-colors ${
-                                        Number(openShiftData.opening_cash) === nominal
-                                            ? 'bg-indigo-600/30 border-indigo-500/50 text-indigo-200'
-                                            : 'bg-[#08090D] border-white/[0.08] text-slate-300 hover:text-white'
-                                    }`}
-                                >
-                                    {formatRupiah(nominal)}
-                                </button>
-                            ))}
+                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            Modal Awal Kasir (Ditetapkan Admin)
+                        </label>
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 dark:bg-[#08090D] dark:border-white/[0.08] flex items-center justify-between">
+                            <div>
+                                <div className="text-base font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                                    {formatRupiah(default_opening_cash)}
+                                </div>
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Dikonfigurasi oleh Admin untuk akun kasir ini.
+                                </div>
+                            </div>
+                            <span className="px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-[#4338CA] border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30">
+                                Terkunci
+                            </span>
                         </div>
                     </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CashierShift;
 use App\Models\Category;
 use App\Models\DiningTable;
 use App\Models\OperationalExpense;
@@ -270,6 +271,30 @@ class AdminDashboardController extends Controller
         $diningTable->update($validated);
 
         return redirect()->back()->with('success', "Status Meja '{$diningTable->table_number}' diubah ke {$validated['status']}.");
+    }
+
+    /**
+     * Allow Admin to dynamically edit cashier shift opening modal (Modal Awal).
+     */
+    public function updateShift(Request $request, CashierShift $shift): RedirectResponse
+    {
+        $validated = $request->validate([
+            'opening_cash' => ['required', 'numeric', 'min:0'],
+            'closing_cash_actual' => ['nullable', 'numeric', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        DB::transaction(function () use ($shift, $validated): void {
+            $shift->update([
+                'opening_cash' => (float) $validated['opening_cash'],
+                'closing_cash_actual' => $validated['closing_cash_actual'] !== null && $validated['closing_cash_actual'] !== ''
+                    ? (float) $validated['closing_cash_actual']
+                    : null,
+                'notes' => $validated['notes'] ?? null,
+            ]);
+        });
+
+        return redirect()->back()->with('success', "Modal awal shift '{$shift->shift_name}' berhasil diperbarui.");
     }
 
     /**
