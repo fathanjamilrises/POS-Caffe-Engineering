@@ -123,6 +123,7 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/categories/{category}', [AdminDashboardController::class, 'destroyCategory'])->name('categories.destroy');
         Route::post('/expenses', [AdminDashboardController::class, 'storeExpense'])->name('expenses.store');
         Route::delete('/expenses/{expense}', [AdminDashboardController::class, 'destroyExpense'])->name('expenses.destroy');
+        Route::patch('/shifts/{shift}', [AdminDashboardController::class, 'updateShift'])->name('shifts.update');
         Route::patch('/tables/{diningTable}/status', [AdminDashboardController::class, 'updateTableStatus'])->name('tables.status');
 
         // Users & Staff Management
@@ -162,6 +163,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/orders/{order}/confirm-payment', [CashierPosController::class, 'confirmQrPayment'])->name('order.confirm-payment');
         Route::post('/orders/{order}/cancel', [CashierPosController::class, 'cancelOrder'])->name('order.cancel');
         Route::post('/orders/{order}/serve', [CashierPosController::class, 'serveOrder'])->name('order.serve');
+        Route::post('/waiter-calls/{waiterCall}/acknowledge', [CashierPosController::class, 'acknowledgeWaiterCall'])->name('waiter-calls.acknowledge');
     });
 
     // Meja & QR Ordering Suite (Admin & Cashier Access)
@@ -178,5 +180,6 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/', [KitchenKdsController::class, 'index'])->name('display');
         Route::post('/tickets/{ticket}/status', [KitchenKdsController::class, 'updateStatus'])->name('ticket.status');
         Route::post('/acknowledge-audio', [KitchenKdsController::class, 'acknowledgeAudio'])->name('acknowledge.audio');
+        Route::post('/waiter-calls/{waiterCall}/acknowledge', [KitchenKdsController::class, 'acknowledgeWaiterCall'])->name('waiter-calls.acknowledge');
     });
 });

@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\CashierShift;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\WaiterCall;
 use App\Services\PosOrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -46,15 +48,21 @@ class CashierPosController extends Controller
         $fulfillmentOrders = $this->posService->getFulfillmentOrders();
         $pendingQrOrders = $this->posService->getPendingQrOrders();
         $recentTransactions = $this->posService->getRecentTransactions($activeShift?->id);
+        $waiterCalls = WaiterCall::with('diningTable')
+            ->where('status', 'pending')
+            ->latest()
+            ->get();
 
         return Inertia::render('Cashier/Pos', [
             'active_shift' => $activeShift,
+            'default_opening_cash' => (float) ($request->user()->default_opening_cash ?? 200000),
             'products' => $products,
             'categories' => $categories,
             'dining_tables' => $diningTables,
             'fulfillment_orders' => $fulfillmentOrders,
             'pending_qr_orders' => $pendingQrOrders,
             'recent_transactions' => $recentTransactions,
+            'waiter_calls' => $waiterCalls,
         ]);
     }
 
@@ -65,14 +73,16 @@ class CashierPosController extends Controller
     {
         $validated = $request->validate([
             'shift_name' => ['required', 'string', 'max:50'],
-            'opening_cash' => ['required', 'numeric', 'min:0'],
+            'opening_cash' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
+
+        $configuredOpeningCash = (float) ($request->user()->default_opening_cash ?? $validated['opening_cash'] ?? 200000);
 
         $this->posService->openShift(
             $request->user()->id,
             $validated['shift_name'],
-            (float) $validated['opening_cash'],
+            $configuredOpeningCash,
             $validated['notes'] ?? null
         );
 
@@ -186,5 +196,21 @@ class CashierPosController extends Controller
             'success',
             "Pesanan #{$order->token_number} berhasil dibatalkan dan stok dikembalikan ke etalase."
         );
+    }
+
+    /**
+     * Acknowledge a customer waiter call from Kasir POS.
+     */
+    public function acknowledgeWaiterCall(Request $request, WaiterCall $waiterCall): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $waiterCall): void {
+            $waiterCall->update([
+                'status' => 'acknowledged',
+                'acknowledged_by' => $request->user()->id,
+                'acknowledged_at' => now(),
+            ]);
+        });
+
+        return redirect()->back()->with('success', 'Panggilan meja telah ditandai ditangani.');
     }
 }

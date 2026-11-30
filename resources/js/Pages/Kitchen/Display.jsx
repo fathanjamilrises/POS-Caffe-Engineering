@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Head, router } from '@inertiajs/react';
 import {
     Flame,
@@ -19,6 +19,7 @@ import {
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import SpecularButton from '@/Components/Acrylic/SpecularButton';
+import AcrylicModal from '@/Components/Acrylic/AcrylicModal';
 import { useAudioAlert } from '@/Hooks/useAudioAlert';
 import { toast } from '@/Services/toast';
 import { playKitchenAlertBell } from '@/Services/audio';
@@ -32,7 +33,7 @@ import { playKitchenAlertBell } from '@/Services/audio';
  * - Ultra-prominent customer cooking notes to prevent allergen & kitchen errors.
  * - Zero AI-slop decorative pill bars; authentic executive Obsidian Tanzanite styling.
  */
-export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
+export default function KitchenDisplay({ tickets = [], unnotified_count = 0, waiter_calls = [] }) {
     // Smart default: 'active' if active orders exist, otherwise 'all' so screen is never blank
     const [statusFilter, setStatusFilter] = useState(() => {
         const hasActive = tickets.some((t) => t.ticket_status !== 'completed');
@@ -44,6 +45,38 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
     const [now, setNow] = useState(Date.now());
     const [audioMuted, setAudioMuted] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
+    const [isWaiterCallModalOpen, setIsWaiterCallModalOpen] = useState(false);
+    const prevWaiterCallsCountRef = useRef(waiter_calls.length);
+
+    useEffect(() => {
+        if (waiter_calls.length > prevWaiterCallsCountRef.current) {
+            if (!audioMuted) {
+                playKitchenAlertBell();
+            }
+            const latest = waiter_calls[0];
+            const tableName = latest?.dining_table?.table_number || 'Meja';
+            toast.info(`Panggilan baru dari ${tableName}: ${latest?.reason || 'Bantuan Pelayan'}`, {
+                title: 'Panggilan Meja',
+                duration: 5000,
+            });
+        }
+        prevWaiterCallsCountRef.current = waiter_calls.length;
+    }, [waiter_calls, audioMuted]);
+
+    const handleAcknowledgeWaiterCall = (callId) => {
+        router.post(
+            `/kitchen/waiter-calls/${callId}/acknowledge`,
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    if (waiter_calls.length <= 1) {
+                        setIsWaiterCallModalOpen(false);
+                    }
+                },
+            }
+        );
+    };
 
     // Tablet Kiosk Fullscreen Mode Listener
     useEffect(() => {
@@ -77,7 +110,7 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
     // 6-second polling interval to auto-fetch new kitchen tickets
     useEffect(() => {
         const poll = setInterval(() => {
-            router.reload({ only: ['tickets', 'unnotified_count'] });
+            router.reload({ only: ['tickets', 'unnotified_count', 'waiter_calls'] });
         }, 6000);
         return () => clearInterval(poll);
     }, []);
@@ -278,6 +311,19 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
                             </>
                         )}
                     </button>
+
+                    {/* Waiter Calls Alert */}
+                    {waiter_calls.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setIsWaiterCallModalOpen(true)}
+                            className="min-h-[44px] px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 dark:border-amber-500/40 dark:text-amber-300 active:scale-95 font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm animate-pulse cursor-pointer"
+                            title="Pelanggan memanggil pelayan / bantuan meja"
+                        >
+                            <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                            <span>{waiter_calls.length} Panggilan Meja</span>
+                        </button>
+                    )}
 
                     {/* Audio Alert Control */}
                     {unnotified_count > 0 ? (
@@ -675,6 +721,65 @@ export default function KitchenDisplay({ tickets = [], unnotified_count = 0 }) {
                     </div>
                 )}
             </div>
+
+            <AcrylicModal
+                isOpen={isWaiterCallModalOpen}
+                onClose={() => setIsWaiterCallModalOpen(false)}
+                title="Panggilan Pelayan / Bantuan Meja"
+                subtitle={`${waiter_calls.length} permintaan bantuan meja menunggu ditangani`}
+                maxWidth="max-w-lg"
+                footer={
+                    <SpecularButton
+                        variant="secondary"
+                        size="md"
+                        onClick={() => setIsWaiterCallModalOpen(false)}
+                    >
+                        Tutup
+                    </SpecularButton>
+                }
+            >
+                <div className="space-y-2.5 max-h-[400px] overflow-y-auto pr-1">
+                    {waiter_calls.length === 0 ? (
+                        <div className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
+                            Tidak ada panggilan meja aktif saat ini.
+                        </div>
+                    ) : (
+                        waiter_calls.map((call) => (
+                            <div
+                                key={call.id}
+                                className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 dark:bg-[#08090D] dark:border-amber-500/30 flex items-center justify-between gap-3"
+                            >
+                                <div className="space-y-0.5 min-w-0">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-sm font-bold font-mono text-amber-800 dark:text-amber-300">
+                                            {call.dining_table?.table_number || 'Meja'}
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+                                            Menunggu
+                                        </span>
+                                    </div>
+                                    <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                                        {call.reason}
+                                    </div>
+                                    <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                        {call.created_at
+                                            ? new Date(call.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                                            : ''}
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => handleAcknowledgeWaiterCall(call.id)}
+                                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#4338CA] hover:bg-[#3730A3] text-white font-bold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
+                                >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Tangani</span>
+                                </button>
+                            </div>
+                        ))
+                    )}
+                </div>
+            </AcrylicModal>
         </AuthenticatedLayout>
     );
 }

@@ -62,6 +62,44 @@ export default function AdminDashboard({
     const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState(null);
+    const [editingShift, setEditingShift] = useState(null);
+
+    const {
+        data: shiftData,
+        setData: setShiftData,
+        patch: patchShift,
+        processing: shiftProcessing,
+        errors: shiftErrors,
+        reset: resetShift,
+    } = useForm({
+        opening_cash: 0,
+        closing_cash_actual: '',
+        notes: '',
+    });
+
+    const openEditShiftModal = (shift) => {
+        setEditingShift(shift);
+        setShiftData({
+            opening_cash: Number(shift.opening_cash) || 0,
+            closing_cash_actual: shift.closing_cash_actual !== null && shift.closing_cash_actual !== undefined
+                ? Number(shift.closing_cash_actual)
+                : '',
+            notes: shift.notes || '',
+        });
+    };
+
+    const handleUpdateShift = (e) => {
+        if (e) e.preventDefault();
+        if (!editingShift) return;
+
+        patchShift(`/admin/shifts/${editingShift.id}`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setEditingShift(null);
+                resetShift();
+            },
+        });
+    };
 
     const {
         data: adjustmentData,
@@ -853,12 +891,13 @@ export default function AdminDashboard({
                                         <th className="py-3.5 px-4 font-semibold text-right">Penjualan QRIS</th>
                                         <th className="py-3.5 px-4 font-semibold text-right">Kas Fisik Akhir</th>
                                         <th className="py-3.5 px-4 font-semibold text-right">Selisih Kas</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
                                     {cashier_shifts.length === 0 ? (
                                         <tr>
-                                            <td colSpan="8" className="py-12 text-center text-slate-500">
+                                            <td colSpan="9" className="py-12 text-center text-slate-500">
                                                 Belum ada data shift kasir pada periode ini.
                                             </td>
                                         </tr>
@@ -894,6 +933,17 @@ export default function AdminDashboard({
                                                         ) : (
                                                             <span className="text-slate-500">—</span>
                                                         )}
+                                                    </td>
+                                                    <td className="py-3.5 px-4 text-center">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openEditShiftModal(s)}
+                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-[#4338CA] border border-indigo-200 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 dark:text-indigo-300 dark:border-indigo-500/30 transition-colors cursor-pointer"
+                                                            title="Edit Modal Awal Shift"
+                                                        >
+                                                            <Pencil className="w-3.5 h-3.5" />
+                                                            <span>Edit Modal</span>
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             );
@@ -1863,6 +1913,86 @@ export default function AdminDashboard({
                         Catatan transaksi dan laporan keuangan sebelumnya yang memuat menu ini tetap tersimpan dengan aman.
                     </p>
                 </div>
+            </AcrylicModal>
+
+            {/* ============================================================
+                MODAL 6: EDIT KAS & SHIFT (MODAL AWAL & KAS MASUK)
+            ============================================================ */}
+            <AcrylicModal
+                isOpen={Boolean(editingShift)}
+                onClose={() => setEditingShift(null)}
+                title="Edit Modal Awal Shift"
+                subtitle={editingShift ? `${editingShift.shift_name} • Kasir: ${editingShift.cashier?.full_name || '—'}` : ''}
+                maxWidth="max-w-md"
+                footer={
+                    <>
+                        <SpecularButton
+                            variant="secondary"
+                            size="md"
+                            onClick={() => setEditingShift(null)}
+                        >
+                            Batal
+                        </SpecularButton>
+                        <SpecularButton
+                            type="submit"
+                            form="edit-shift-cash-form"
+                            variant="primary"
+                            size="md"
+                            loading={shiftProcessing}
+                        >
+                            Simpan Modal
+                        </SpecularButton>
+                    </>
+                }
+            >
+                <form id="edit-shift-cash-form" onSubmit={handleUpdateShift} className="space-y-4">
+                    <AcrylicInput
+                        label="Modal Awal Kasir (Rp)"
+                        type="number"
+                        min="0"
+                        step="100"
+                        required
+                        value={shiftData.opening_cash}
+                        onChange={(e) => setShiftData('opening_cash', e.target.value)}
+                        error={shiftErrors.opening_cash}
+                        inputClassName="font-mono font-bold"
+                    />
+
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 dark:bg-[#090B12] dark:border-white/[0.08] space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between">
+                            <span className="text-slate-600 dark:text-slate-400">Kas Masuk (Penjualan Tunai Otomatis):</span>
+                            <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                                +{formatRupiah(editingShift?.total_cash_sales || 0)}
+                            </span>
+                        </div>
+                        <div className="flex items-center justify-between pt-1.5 border-t border-slate-200 dark:border-white/[0.06]">
+                            <span className="text-slate-600 dark:text-slate-400 font-medium">Estimasi Total Kas Laci:</span>
+                            <span className="font-mono font-bold text-sm text-[#4338CA] dark:text-indigo-300 tabular-nums">
+                                {formatRupiah((Number(shiftData.opening_cash) || 0) + (Number(editingShift?.total_cash_sales) || 0))}
+                            </span>
+                        </div>
+                    </div>
+
+                    <AcrylicInput
+                        label="Kas Fisik Akhir (Opsional, saat tutup shift)"
+                        type="number"
+                        min="0"
+                        step="100"
+                        value={shiftData.closing_cash_actual}
+                        onChange={(e) => setShiftData('closing_cash_actual', e.target.value)}
+                        placeholder="Kosongkan jika shift masih berjalan"
+                        error={shiftErrors.closing_cash_actual}
+                        inputClassName="font-mono"
+                    />
+
+                    <AcrylicInput
+                        label="Catatan Penyesuaian (Opsional)"
+                        value={shiftData.notes}
+                        onChange={(e) => setShiftData('notes', e.target.value)}
+                        placeholder="Misal: Koreksi kas masuk oleh admin"
+                        error={shiftErrors.notes}
+                    />
+                </form>
             </AcrylicModal>
         </AdminAcrylicLayout>
     );
